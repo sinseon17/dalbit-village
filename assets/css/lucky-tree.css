@@ -1,0 +1,506 @@
+/* ============================================================
+   달빛 운세 · lucky-tree.css  —  🌳 행운의 나무
+   (지도 위 나무 오브젝트 + 물 주기/성장 모달)
+   ============================================================ */
+
+/* ---------------- 지도 위 나무 ---------------- */
+.tree-spot {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 6px 6px rgba(60, 40, 12, .18));
+  animation: tsIn .6s cubic-bezier(.3, 1.5, .5, 1) both;
+}
+@keyframes tsIn { from { opacity: 0; transform: translate(-50%, -96%) scale(.9) } to { opacity: 1 } }
+.tree-spot:active { transform: translate(-50%, -100%) scale(.97); }
+.tree-spot .ts-tree {
+  display: block;
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: tsSway 6.5s ease-in-out infinite;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@keyframes tsSway {
+  0%, 100% { transform: rotate(-1.1deg) }
+  50% { transform: rotate(1.1deg) }
+}
+.tree-spot .ts-shadow {
+  position: absolute;
+  left: 50%; bottom: 2px;
+  width: 62%; height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(74, 48, 12, .28), rgba(74, 48, 12, 0) 72%);
+  pointer-events: none;
+}
+.tree-spot .ts-sign {
+  position: absolute;
+  left: 50%; bottom: -15px;
+  transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px 7px 3px;
+  border-radius: 999px;
+  border: 1.4px solid rgba(255, 255, 255, .95);
+  background: linear-gradient(180deg, #fffdf3, #ffeecd);
+  color: #8a5a12;
+  font-family: var(--font-title, "Jua", sans-serif);
+  font-size: 8.5px; line-height: 1.1; letter-spacing: -.02em;
+  white-space: nowrap;
+  box-shadow: 0 3px 7px rgba(70, 48, 16, .25);
+}
+.tree-spot .ts-sign i { font-style: normal; font-size: 9px; }
+.tree-spot .ts-drop {
+  position: absolute;
+  left: 50%; top: -14px;
+  transform: translateX(-50%);
+  font-size: 15px;
+  animation: tsDrop 1.7s ease-in-out infinite;
+  filter: drop-shadow(0 2px 3px rgba(20, 60, 90, .3));
+}
+@keyframes tsDrop {
+  0%, 100% { transform: translate(-50%, 0) scale(1); opacity: .95 }
+  50% { transform: translate(-50%, -6px) scale(1.12); opacity: 1 }
+}
+.tree-spot .ts-glow {
+  position: absolute;
+  left: 50%; top: 42%;
+  width: 150%; height: 110%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 216, 110, .55), rgba(255, 216, 110, 0) 68%);
+  animation: tsGlow 3.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+@keyframes tsGlow { 0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(.96) } 50% { opacity: .95; transform: translate(-50%, -50%) scale(1.06) } }
+.tree-spot.dim .ts-tree { opacity: .92; }
+
+/* 마당 놀이 줄의 행운나무 버튼은 조금만 좁게 — 다섯 개가 한 줄에 들어가게 */
+.hud-bottom .yard-row { gap: 4px; }
+.hud-bottom .yard-row .yard-btn { padding: 0 6px; font-size: 9.8px; gap: 3px; white-space: nowrap; }
+.hud-bottom .yard-row .yard-btn span { font-size: 12px; }
+.yard-tree-btn b { letter-spacing: -.04em; }
+
+/* ---------------- 모달 ---------------- */
+.lt-overlay {
+  position: absolute; inset: 0;
+  z-index: 72;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(48, 33, 12, .42);
+  backdrop-filter: blur(3px);
+  opacity: 0; pointer-events: none;
+  transition: opacity .26s ease;
+}
+.lt-overlay.on { opacity: 1; pointer-events: auto; }
+
+.lt-sheet {
+  position: relative;
+  width: 100%;
+  max-height: 94%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 14px calc(14px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background:
+    radial-gradient(120% 60% at 50% 0%, #fff7e2 0%, #fff3dc 42%, #fdeed7 100%);
+  box-shadow: 0 -14px 40px rgba(60, 40, 12, .3), inset 0 0 0 1.5px rgba(255, 255, 255, .9);
+  transform: translateY(26px);
+  opacity: .6;
+  transition: transform .32s cubic-bezier(.22, 1.1, .4, 1), opacity .26s ease;
+  -webkit-overflow-scrolling: touch;
+}
+.lt-overlay.on .lt-sheet { transform: translateY(0); opacity: 1; }
+.lt-sheet:focus { outline: none; }
+.lt-close:focus-visible, .lt-chip:focus-visible, .lt-btn:focus-visible {
+  outline: 2.5px solid #f2b23c; outline-offset: 2px;
+}
+
+.lt-grab { display: flex; justify-content: center; padding: 4px 0 2px; }
+.lt-grab span { width: 42px; height: 4px; border-radius: 999px; background: #e7d3b6; }
+
+.lt-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 2px 2px 4px;
+}
+.lt-title {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-title, "Jua", sans-serif);
+  font-size: 17px; color: #6b4a1c; letter-spacing: -.02em;
+}
+.lt-title span { font-size: 19px; filter: drop-shadow(0 2px 3px rgba(150, 100, 20, .25)); }
+.lt-close {
+  width: 30px; height: 30px;
+  border: 1.5px solid rgba(255, 255, 255, .95);
+  border-radius: 50%;
+  background: rgba(255, 253, 247, .9);
+  color: #a08a72; font-size: 13px; line-height: 1;
+  box-shadow: 0 3px 8px rgba(80, 56, 24, .14);
+  cursor: pointer;
+}
+
+/* 출석 도장 1~5일차 */
+.lt-stamps {
+  display: flex; justify-content: space-between; gap: 6px;
+  padding: 6px 4px 8px;
+}
+.lt-stamp {
+  flex: 0 0 auto;
+  width: 46px; height: 46px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 50%;
+  border: 2px dashed #e8d2b2;
+  background: rgba(255, 255, 255, .55);
+  color: #c9b49a;
+  transition: all .22s ease;
+}
+.lt-stamp b {
+  font-family: var(--font-title, "Jua", sans-serif);
+  font-size: 15px; font-weight: 400; line-height: 1;
+}
+.lt-stamp span { font-size: 7.5px; letter-spacing: -.02em; margin-top: 1px; }
+.lt-stamp.on {
+  border: 2px solid rgba(206, 78, 44, .5);
+  border-style: solid;
+  background: radial-gradient(circle at 34% 28%, #fff6ee, #ffe6d8 70%);
+  color: #cf5130;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .8), inset 0 0 8px rgba(206, 78, 44, .12);
+  transform: rotate(-8deg);
+}
+.lt-stamp.on b { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.lt-stamp.pop { animation: stampSlam .62s cubic-bezier(.2, 1.3, .5, 1) both; }
+.lt-stamps.pv .lt-stamp.on { opacity: .5; }
+@keyframes stampSlam {
+  0% { transform: scale(2.1) rotate(-26deg); opacity: 0 }
+  42% { transform: scale(.86) rotate(-6deg); opacity: 1 }
+  62% { transform: scale(1.12) rotate(-12deg) }
+  80% { transform: scale(.97) rotate(-7deg) }
+  100% { transform: scale(1) rotate(-8deg) }
+}
+
+/* 나무가 서는 무대 */
+.lt-scene {
+  position: relative;
+  height: min(34vh, 296px);
+  margin: 2px 0 8px;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 34%, #fffdf2 0%, #fff6d8 38%, #ffe9b6 72%, #ffdf9c 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .95), 0 8px 20px rgba(160, 116, 40, .14);
+}
+.lt-scene .lt-sun {
+  position: absolute; left: 12%; top: 10%;
+  width: 74px; height: 74px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 246, 200, .95), rgba(255, 226, 140, .35) 55%, rgba(255, 226, 140, 0) 72%);
+  animation: ltSun 7s ease-in-out infinite;
+}
+@keyframes ltSun { 0%, 100% { transform: scale(1); opacity: .85 } 50% { transform: scale(1.12); opacity: 1 } }
+.lt-scene .lt-ground {
+  position: absolute; left: 50%; bottom: 8%;
+  width: 74%; height: 22%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(150, 190, 110, .38), rgba(150, 190, 110, 0) 70%);
+}
+.lt-scene .lt-halo {
+  position: absolute; left: 50%; top: 6%;
+  width: 78%; height: 82%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 66%);
+  pointer-events: none;
+}
+.lt-scene .lt-imgslot { display: contents; }
+.lt-scene .lt-tree {
+  position: absolute; left: 50%; bottom: 4%;
+  max-height: 94%; max-width: 92%;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(120, 80, 20, .16));
+  animation: ltSway 6.5s ease-in-out infinite;
+  user-select: none; -webkit-user-drag: none;
+}
+@keyframes ltSway { 0%, 100% { transform: translateX(-50%) rotate(-.8deg) } 50% { transform: translateX(-50%) rotate(.8deg) } }
+.lt-scene.grow .lt-tree { animation: ltGrow .9s cubic-bezier(.24, 1.4, .5, 1) both, ltSway 6.5s ease-in-out 0.9s infinite; }
+@keyframes ltGrow {
+  0% { transform: translateX(-50%) scale(.82); opacity: .6 }
+  55% { transform: translateX(-50%) scale(1.06); opacity: 1 }
+  78% { transform: translateX(-50%) scale(.98) }
+  100% { transform: translateX(-50%) scale(1) }
+}
+.lt-scene.full { box-shadow: inset 0 0 0 1.5px rgba(255, 244, 200, .95), 0 10px 26px rgba(206, 140, 26, .3); }
+
+/* ---------------- 물줄기 (물뿌리개 → 나무) ---------------- */
+.lt-stream {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .14s ease;
+  overflow: visible;
+}
+.lt-scene.pouring .lt-stream { opacity: 1; }
+.lt-stream path { fill: none; stroke-linecap: round; }
+.lt-stream #ltStreamA { stroke: #5cc0f0; stroke-width: 8; opacity: .82; }
+.lt-stream #ltStreamB {
+  stroke: #e2f6ff; stroke-width: 2.6; opacity: .95;
+  stroke-dasharray: 7 9;
+  animation: ltFlow .45s linear infinite;
+}
+@keyframes ltFlow { to { stroke-dashoffset: -16 } }
+.lt-stream .drip { fill: #bfeaff; }
+
+/* 반짝임 */
+.lt-spark {
+  position: absolute;
+  width: 9px; height: 9px;
+  background: radial-gradient(circle, #fffbe6 0%, #ffd97a 45%, rgba(255, 217, 122, 0) 70%);
+  border-radius: 50%;
+  opacity: 0;
+  animation: spark 3.6s ease-in-out infinite;
+}
+.lt-spark.s1 { left: 18%; top: 26%; animation-delay: .2s }
+.lt-spark.s2 { right: 16%; top: 38%; animation-delay: 1.3s }
+.lt-spark.s3 { left: 62%; top: 14%; animation-delay: 2.4s }
+@keyframes spark {
+  0%, 70%, 100% { opacity: 0; transform: scale(.6) }
+  78% { opacity: 1; transform: scale(1.35) }
+  86% { opacity: .3; transform: scale(.9) }
+}
+.lt-scene.full .lt-spark { animation-duration: 2.6s; }
+
+/* 물 주기 연출 */
+.lt-scene.pouring .lt-tree { animation: treeDrink .55s ease-in-out both, ltSway 6.5s ease-in-out .55s infinite; }
+.lt-scene .lt-can {
+  position: absolute; right: 2%; top: 2%;
+  width: 58px; height: 58px;
+  opacity: 0;
+  transform: rotate(-6deg) translate(6px, -6px);
+  transition: opacity .2s ease;
+  filter: drop-shadow(0 4px 6px rgba(40, 80, 60, .22));
+  pointer-events: none;
+}
+.lt-scene.pouring .lt-can { opacity: 1; animation: canPour .8s ease-in-out both; }
+@keyframes canPour {
+  0% { transform: rotate(-6deg) translate(10px, -10px); opacity: 0 }
+  25% { transform: rotate(-30deg) translate(0, 0); opacity: 1 }
+  70% { transform: rotate(-38deg) translate(-2px, 2px); opacity: 1 }
+  100% { transform: rotate(-24deg) translate(4px, -4px); opacity: 0 }
+}
+.lt-btn.water b {
+  font-family: var(--font-title, "Jua", sans-serif); font-weight: 400;
+  font-size: 11.5px; letter-spacing: 0;
+  padding: 1px 8px 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .32);
+  text-shadow: none;
+}
+.lt-btn.water.busy { filter: saturate(.85) brightness(1.02); cursor: progress; }
+@keyframes treeDrink {
+  0%, 100% { transform: translateX(-50%) rotate(0) scale(1) }
+  35% { transform: translateX(-50%) rotate(-2deg) scale(1.012) }
+  70% { transform: translateX(-50%) rotate(1.8deg) scale(1.008) }
+}
+
+/* 미리보기 배지 */
+.lt-pv {
+  position: absolute; left: 10px; top: 10px;
+  padding: 3px 8px 4px;
+  border-radius: 999px;
+  background: rgba(74, 56, 30, .72);
+  color: #ffefc9;
+  font-family: var(--font-title, "Jua", sans-serif);
+  font-size: 9px; letter-spacing: .02em;
+}
+
+/* 황금 물결 (수확/완성 연출) */
+.lt-burst {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe0, #ffd050 60%, rgba(255, 208, 80, 0) 72%);
+  animation: burst .95s ease-out both;
+  pointer-events: none;
+}
+.lt-burst.gold { box-shadow: 0 0 6px rgba(255, 190, 60, .8); }
+@keyframes burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(.6) }
+  100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, -40px)) scale(1.6) }
+}
+
+/* 단계 · 게이지 */
+.lt-meta { padding: 0 3px 6px; }
+.lt-meta-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.lt-step {
+  flex: 1 1 auto; min-width: 0;
+  font-family: var(--font-title, "Jua", sans-serif);
+  font-size: 12.6px; line-height: 1.25; color: #6b4a1c;
+  letter-spacing: -.02em;
+}
+.lt-step em {
+  font-style: normal;
+  margin-right: 3px; padding: 1px 5px 2px;
+  border-radius: 999px;
+  background: #4a381e; color: #ffefc9;
+  font-size: 8.5px; vertical-align: 1px;
+}
+.lt-count {
+  flex: 0 0 auto;
+  font-family: var(--font-title, "Jua", sans-serif);
+  font-size: 12px; color: #c08a2c; white-space: nowrap;
+}
+.lt-count em { font-style: normal; font-size: 9px; color: #b49b7c; margin-left: 1px; }
+
+/* 물방울 게이지 (5칸) */
+.lt-droprow { display: flex; align-items: center; gap: 8px; margin: 6px 0 6px; }
+.lt-dgauge { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+.lt-dg {
+  width: 12px; height: 15px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: #e8eef3;
+  box-shadow: inset 0 0 0 1.3px #d3e0ea;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+.lt-dg.on {
+  background: linear-gradient(180deg, #c7ecff, #57b5ea 62%, #2f8cc9);
+  box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, .85), 0 1px 5px rgba(70, 170, 230, .55);
+}
+.lt-dg.pop { animation: dgPop .42s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes dgPop { 0% { transform: scale(.55) translateY(3px) } 55% { transform: scale(1.4) translateY(-1px) } 100% { transform: scale(1) } }
+.lt-gauge {
+  position: relative; flex: 1 1 auto;
+  height: 8px; margin: 0;
+  border-radius: 999px;
+  background: #f2e2c8;
+  box-shadow: inset 0 1px 2px rgba(150, 110, 50, .18);
+  overflow: hidden;
+}
+.lt-gauge i {
+  display: block; height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffe07a, #f5b13c 60%, #e79a22);
+  box-shadow: 0 0 8px rgba(240, 170, 50, .6);
+  transition: width .7s cubic-bezier(.3, 1.2, .5, 1);
+}
+.lt-line {
+  font-family: var(--font-body, sans-serif);
+  font-size: 11px; color: #8d7a64; letter-spacing: -.01em;
+}
+
+/* 버튼 */
+.lt-actions { padding: 2px 0 4px; }
+.lt-btn {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: 16px;
+  font-family: var(--font-title, "Jua", sans-serif);
+  font-size: 14.5px; letter-spacing: -.01em;
+  cursor: pointer;
+  transition: transform .12s ease, filter .18s ease;
+}
+.lt-btn:active { transform: translateY(1px) scale(.985); }
+.lt-btn.water {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  color: #fff;
+  background: linear-gradient(180deg, #87d3f5, #4aa8de 70%, #3a92c8);
+  box-shadow: 0 6px 0 #2f7cab, 0 10px 18px rgba(58, 146, 200, .3);
+  text-shadow: 0 1px 2px rgba(20, 80, 120, .35);
+}
+.lt-btn.harvest {
+  color: #6b3f05;
+  background: linear-gradient(180deg, #ffe9a8, #ffc94e 62%, #f2a72c);
+  box-shadow: 0 6px 0 #cf8322, 0 10px 20px rgba(220, 150, 40, .34);
+  font-size: 13.5px;
+}
+.lt-btn.done {
+  color: #a8927a;
+  background: linear-gradient(180deg, #f7efe3, #efe2cd);
+  box-shadow: 0 4px 0 #e2d2ba;
+  cursor: default;
+}
+.lt-btn.ghost {
+  color: #7a5c34;
+  background: linear-gradient(180deg, #fffdf7, #f8ebd6);
+  box-shadow: inset 0 0 0 1.5px #ecd8b8, 0 4px 0 #ecd8b8;
+}
+
+/* 오늘의 행운 글귀 */
+.lt-wishbox { padding: 8px 0 2px; }
+.lt-wish-head {
+  font-family: var(--font-title, "Jua", sans-serif);
+  font-size: 10.5px; color: #a2793c; letter-spacing: -.01em;
+  margin-bottom: 5px;
+}
+.lt-wish-list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.lt-wish {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 5px;
+  max-width: 62%;
+  padding: 7px 10px 8px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf8, #fff5e2);
+  box-shadow: inset 0 0 0 1.2px #f2e0c2, 0 3px 8px rgba(150, 110, 50, .1);
+  font-size: 10px; line-height: 1.28; color: #6f573b;
+  letter-spacing: -.01em;
+}
+.lt-wish i { font-style: normal; font-size: 12px; }
+
+/* 아래 푸터 */
+.lt-foot { padding: 8px 2px 0; }
+.lt-foot-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lt-foot-lab { font-family: var(--font-title, "Jua", sans-serif); font-size: 9.5px; color: #b08a56; }
+.lt-chips { display: inline-flex; gap: 3px; }
+.lt-chip {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1.2px solid #ecd6b4;
+  background: rgba(255, 255, 255, .8);
+  color: #b09a7c;
+  font-family: var(--font-title, "Jua", sans-serif);
+  font-size: 10px;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.lt-chip.on { background: linear-gradient(180deg, #ffe9a8, #ffc94e); color: #6b3f05; border-color: #f0bf62; }
+.lt-foot-top b {
+  margin-left: auto;
+  font-family: var(--font-title, "Jua", sans-serif);
+  font-size: 10px; font-weight: 400; color: #a2793c;
+}
+.lt-foot-top b.dim { color: #c3ae94; }
+.lt-hint { margin-top: 6px; font-size: 9.5px; color: #b09a7c; letter-spacing: -.01em; }
+
+/* 알림 */
+.lt-note {
+  position: sticky;
+  bottom: 4px;
+  margin: 6px auto 0;
+  width: fit-content; max-width: 90%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(66, 54, 42, .94);
+  color: #fff9ee;
+  font-family: var(--font-body, sans-serif);
+  font-size: 11.5px; text-align: center; line-height: 1.4;
+  opacity: 0; transform: translateY(8px);
+  transition: all .26s ease;
+  pointer-events: none;
+}
+.lt-note.on { opacity: 1; transform: translateY(0); }
+
+@media (max-height: 720px) {
+  .lt-scene { height: 30vh; }
+  .lt-stamp { height: 44px; }
+}

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#bfe6ff">
+<meta name="description" content="달빛 운세 마을 — 3D 마을을 걸어 다니며 오늘의 운세·사주·타로·궁합·작명·꿈풀이·명상까지 전부 무료. 마음이 닿으면 자율 복채로 마을을 가꿔 주세요.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="달빛 운세">
+<title>달빛 운세 마을 · 사주 · 타로 · 궁합 · 작명 · 꿈풀이</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/img/app-icon.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/world.css">
+<link rel="stylesheet" href="assets/css/saju-qa.css">
+<link rel="stylesheet" href="assets/css/yard-games.css">
+<link rel="stylesheet" href="assets/css/three-color.css">
+<link rel="stylesheet" href="assets/css/lucky-tree.css">
+</head>
+<body>
+<div id="device">
+
+  <!-- ============ 풀스크린 3D 마을 ============ -->
+  <div class="world" id="world" aria-label="달빛 운세 마을">
+    <div class="stage" id="stage">
+      <img class="vbg" src="assets/img/village-bg-clay.jpg" alt="달빛 운세 마을 — 3D 클레이 마을">
+      <div class="booths" id="booths"></div>
+      <div class="actors" id="actors"></div>
+    </div>
+    <!-- 배경 하늘로 은은하게 떠오르는 풍등 (장식 · 클릭을 가로막지 않는다) -->
+    <div class="sky-lanterns" id="skyLanterns" aria-hidden="true">
+      <span class="sl" style="--x:8%;--b:38%;--w:26px;--d:44s;--dl:-6s;--o:.9"><i style="--sw:9px;--sd:6.4s"></i></span>
+      <span class="sl" style="--x:21%;--b:46%;--w:23px;--d:53s;--dl:-31s;--o:.78"><i style="--sw:7px;--sd:7.8s"></i></span>
+      <span class="sl" style="--x:35%;--b:34%;--w:30px;--d:40s;--dl:-17s;--o:.95"><i style="--sw:11px;--sd:5.6s"></i></span>
+      <span class="sl" style="--x:51%;--b:43%;--w:23px;--d:48s;--dl:-39s;--o:.82"><i style="--sw:8px;--sd:7.0s"></i></span>
+      <span class="sl" style="--x:65%;--b:36%;--w:28px;--d:42s;--dl:-12s;--o:.92"><i style="--sw:10px;--sd:6.0s"></i></span>
+      <span class="sl" style="--x:79%;--b:47%;--w:18px;--d:56s;--dl:-44s;--o:.75"><i style="--sw:6px;--sd:8.4s"></i></span>
+      <span class="sl" style="--x:92%;--b:40%;--w:24px;--d:46s;--dl:-25s;--o:.86"><i style="--sw:9px;--sd:7.2s"></i></span>
+    </div>
+    <div class="fx" id="fx"></div>
+    <div class="world-labels" id="worldLabels"></div>
+  </div>
+
+  <!-- ============ 상단 HUD ============ -->
+  <header class="hud-top">
+    <div class="hud-left">
+      <div class="hud-card" id="hudCard">
+        <div class="hud-brand"><span class="dot"></span>달빛 운세</div>
+        <button class="hud-count" id="hudCount" type="button" aria-label="지금 마을에 있는 사람 보기">
+          <span class="live"></span>지금 마을에 <b id="hudCountNum">12</b>명
+        </button>
+      </div>
+      <button class="hud-back" id="hudBack" type="button" hidden>🏠 마을</button>
+    </div>
+    <div class="hud-right">
+      <button class="donate-btn" id="btnDonate" type="button" aria-label="복채 보내기" title="복채 보내기"><svg class="donate-bag" viewBox="0 0 44 50" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="dbBagBody" cx=".35" cy=".22" r=".92">
+            <stop offset="0" stop-color="#ffa8b2"/><stop offset=".36" stop-color="#ef5063"/>
+            <stop offset=".76" stop-color="#c62a45"/><stop offset="1" stop-color="#8f1128"/>
+          </radialGradient>
+          <linearGradient id="dbBagGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff8d8"/><stop offset=".45" stop-color="#f8cd5f"/>
+            <stop offset="1" stop-color="#cf8f1c"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="22" cy="47.6" rx="12.5" ry="2.1" fill="#5a1020" opacity=".18"/>
+        <g stroke="url(#dbBagGold)" stroke-width="1.7" stroke-linecap="round">
+          <path d="M19.6 40.8v4.8"/><path d="M22 41.4v4.8"/><path d="M24.4 40.8v4.8"/>
+        </g>
+        <path d="M17.8 37.8h8.4l-.9 3.2h-6.6z" fill="url(#dbBagGold)"/>
+        <path d="M22 15.2c5.6 0 9.6 4.4 10.2 10.6.7 7.6-3.2 14.2-10.2 14.2s-10.9-6.6-10.2-14.2C12.4 19.6 16.4 15.2 22 15.2z" fill="url(#dbBagBody)"/>
+        <path d="M17.4 16.6c1.7 2.6 7.5 2.6 9.2 0l-.8-3.4c-1.9 1.9-5.7 1.9-7.6 0z" fill="url(#dbBagBody)"/>
+        <path d="M17.4 16.6c1.7 2.6 7.5 2.6 9.2 0" fill="none" stroke="#8f1128" stroke-width="1" opacity=".45"/>
+        <path d="M16.2 12.2c1.8 3 9.8 3 11.6 0l-.8-2.8c-2.7 2.6-7.3 2.6-10 0z" fill="url(#dbBagGold)"/>
+        <path d="M18.6 10c0-3.2 1.4-5 3.4-5s3.4 1.8 3.4 5" fill="none" stroke="url(#dbBagGold)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="22" cy="5.1" r="1.9" fill="url(#dbBagGold)"/>
+        <ellipse cx="16.6" cy="24" rx="2.6" ry="4.4" fill="#fff" opacity=".22" transform="rotate(-18 16.6 24)"/>
+        <circle cx="22" cy="28.6" r="3.9" fill="none" stroke="url(#dbBagGold)" stroke-width="1.3" opacity=".92"/>
+        <circle cx="22" cy="28.6" r="1.2" fill="url(#dbBagGold)"/>
+      </svg></button>
+      <button class="icon-btn" id="btnSound" aria-label="배경음 끄기">🔊</button>
+      <button class="icon-btn" id="btnSettings" aria-label="설정">☰</button>
+    </div>
+  </header>
+
+  <div class="world-greet" id="worldGreet"></div>
+
+  <div class="walk-hint" id="walkHint" hidden><span class="sp"></span><span id="walkHintText"></span></div>
+
+  <!-- ============ 하단 HUD ============ -->
+  <div class="hud-bottom" id="hudBottom">
+    <div class="yard-row">
+      <button class="yard-btn" type="button" data-play="bag"><span>🎁</span><b>복주머니</b></button>
+      <button class="yard-btn" type="button" data-play="coin"><span>🪙</span><b>엽전 점</b></button>
+      <button class="yard-btn" type="button" data-play="wish"><span>🏮</span><b>소원풍등</b></button>
+      <button class="yard-btn" type="button" data-play="pond"><span>🪙</span><b>연못 동전</b></button>
+    </div>
+    <nav class="dock" id="dock" aria-label="마을 부스">
+      <button type="button" data-tab="today"><span class="ic">☀️</span><b>오늘</b><i class="badge" id="dockScore">76</i></button>
+      <button type="button" data-tab="saju"><span class="ic">☯️</span><b>사주</b></button>
+      <button type="button" data-tab="tarot"><span class="ic">🔮</span><b>타로</b></button>
+      <button type="button" data-tab="dream"><span class="ic">🍵</span><b>꿈풀이</b></button>
+      <button type="button" data-tab="naming"><span class="ic">✏️</span><b>작명</b></button>
+      <button type="button" data-tab="gungap"><span class="ic">💗</span><b>궁합</b></button>
+      <button type="button" data-tab="meditation"><span class="ic">🔔</span><b>명상</b></button>
+    </nav>
+  </div>
+
+  <aside class="v-play yard-panel" id="yardPanel" hidden></aside>
+
+  <!-- ============ 방 바텀시트 ============ -->
+  <section class="room" id="room" aria-hidden="true">
+    <div class="room-grab"><span></span></div>
+    <div class="room-body" id="roomBody">
+      <div class="screen hidden" id="screen-today"></div>
+      <div class="screen hidden" id="screen-saju"></div>
+      <div class="screen hidden" id="screen-tarot"></div>
+      <div class="screen hidden" id="screen-gungap"></div>
+      <div class="screen hidden" id="screen-naming"></div>
+      <div class="screen hidden" id="screen-dream"></div>
+      <div class="screen hidden" id="screen-meditation"></div>
+    </div>
+  </section>
+
+  <div class="overlay" id="overlay"><div class="sheet" id="sheetBody"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="loading-veil" id="loading">
+    <div>
+      <div class="ring"></div>
+      <div class="t">계산하고 있어요</div>
+      <div class="s">잠시만 기다려 주세요</div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data/lunar-table.js"></script>
+<script src="assets/data/tarot.js"></script>
+<script src="assets/data/hanja.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/naming.js"></script>
+<script src="assets/js/audio.js"></script>
+<script src="assets/js/bgm.js"></script>
+<script src="assets/js/meditation.js"></script>
+<script src="assets/js/meditation-voice.js"></script>
+<script src="assets/js/village.js"></script>
+<script src="assets/js/path_graph.js"></script>
+<script src="assets/js/world2d.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/saju-qa.js"></script>
+<!-- 마당 놀이 게임화(복주머니 복 카드 · 소원풍등 글씨 · 연못 동전 힘 조절) : app.js 뒤에 붙는다 -->
+<script src="assets/js/yard-games.js"></script>
+<!-- 🌳 행운의 나무 : 물 주기(물방울 5칸)로 5단계 성장 → 황금 동전 수확 (독립 모듈) -->
+<script src="assets/js/lucky-tree.js"></script>
+</body>
+</html>

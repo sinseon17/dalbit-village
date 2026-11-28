@@ -2492,7 +2492,7 @@
   /* 마을 화면 오른쪽 위에 붙는 전체 지도 토글 버튼 */
   function mountMapBtn() {
     if ($("#btnMap")) return;
-    const host = $("#world");
+    const host = $(".hud-right") || $("#world");
     if (!host) return;
     const b = document.createElement("button");
     b.id = "btnMap";
@@ -2506,7 +2506,8 @@
       syncMapBtn();
       toast(on ? "마을 전체를 한눈에 보고 있어요 · 부스를 눌러 보세요" : "내 캐릭터를 따라갑니다");
     };
-    host.appendChild(b);
+    if (host.classList && host.classList.contains("hud-right")) host.insertBefore(b, host.firstChild);
+    else host.appendChild(b);
     syncMapBtn();
   }
 

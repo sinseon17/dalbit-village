@@ -1,1 +1,86 @@
-# placeholder — 실제 내용은 업로드로 교체합니다.
+name: Build Play Store AAB
+
+# 달빛 운세 마을 안드로이드 앱(AAB)을 만들어 아티팩트로 올립니다.
+# 저장소 Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'versionCode (Play 업로드마다 1씩 증가)'
+        required: true
+        default: '1'
+      version_name:
+        description: 'versionName (예: 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    name: Build release .aab
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform and build-tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Decode release keystore from secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_BASE64}" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 secret is empty"
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/dalbit-release.jks"
+          ls -l "$RUNNER_TEMP/dalbit-release.jks"
+
+      - name: Build signed release bundle
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/dalbit-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew bundleRelease --no-daemon --stacktrace
+
+      - name: Verify signature and checksum
+        working-directory: android
+        run: |
+          set -euo pipefail
+          AAB=$(ls app/build/outputs/bundle/release/*.aab | head -1)
+          echo "built: $AAB"
+          jarsigner -verify "$AAB" | head -3
+          sha256sum "$AAB" | sed 's# .*/# #' | tee ../dalbit-village-release.aab.sha256
+          cp "$AAB" ../dalbit-village-release.aab
+          cat ../dalbit-village-release.aab.sha256
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dalbit-village-release-aab
+          path: |
+            dalbit-village-release.aab
+            dalbit-village-release.aab.sha256
+          if-no-files-found: error
+          retention-days: 30

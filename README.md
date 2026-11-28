@@ -6,3 +6,10 @@
 
 - 라이브: https://sinseon17.github.io/dalbit-village/
 - 만든 곳: 달빛 스튜디오
+
+## 안드로이드 앱 (Google Play)
+
+- 앱 소스: [`android/`](./android) — 패키지명 `com.dalbitstudio.village`, 버전 1.0.0(1)
+- 빌드: GitHub Actions 워크플로 **Build Play Store AAB** (수동 실행) → `app-release.aab` 아티팩트
+- 자세한 안내: [android/README.md](./android/README.md)
+- 서명키(키스토어)는 저장소에 넣지 않습니다. GitHub Secrets 로만 전달합니다.

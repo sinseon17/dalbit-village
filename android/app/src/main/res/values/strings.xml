@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">달빛 운세 마을</string>
+    <string name="loading_message">달빛 마을로 들어가는 중…</string>
+    <string name="error_title">마을에 들어가지 못했어요</string>
+    <string name="error_message">인터넷 연결을 확인한 뒤 다시 시도해 주세요.\n(마을은 인터넷이 연결되어야 열립니다.)</string>
+    <string name="retry">다시 열기</string>
+    <string name="exit_hint">한 번 더 누르면 앱을 닫아요</string>
+    <string name="no_app_for_link">이 링크를 열 수 있는 앱이 없어요</string>
+</resources>

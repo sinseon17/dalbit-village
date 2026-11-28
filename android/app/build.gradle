@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 릴리스 서명 정보는 환경변수로만 받는다 (키스토어는 저장소에 넣지 않는다).
+// CI(GitHub Actions)에서는 Secrets 로 넣은 값을 워크플로가 환경변수로 넘겨 준다.
+def keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+def appVersionCode = (System.getenv("VERSION_CODE") ?: "1").toInteger()
+def appVersionName = (System.getenv("VERSION_NAME") ?: "1.0.0")
+
+android {
+    namespace 'com.dalbitstudio.village'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId "com.dalbitstudio.village"
+        minSdk 24
+        targetSdk 36
+        versionCode appVersionCode
+        versionName appVersionName
+        resValue "string", "app_version_name", appVersionName
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storeType "JKS"
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (keystorePath) {
+                signingConfig signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

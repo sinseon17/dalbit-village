@@ -1,0 +1,4 @@
+// 달빛 운세 마을 — Android 앱 (Google Play 스토어용 AAB 빌드)
+plugins {
+    id 'com.android.application' version '8.13.2' apply false
+}

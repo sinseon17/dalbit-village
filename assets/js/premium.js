@@ -29,7 +29,7 @@
   /* ---------- 상품 ---------- */
   const PRODUCTS = {
     saju: {
-      room: "사주팔자 전각", label: "이 사주", again: "같은 생년월일로 다시 봐도",
+      room: "사주팔자 전각", label: "이 사주", again: "같은 생년월일로 찾아와도",
       title: "2027년 정미년 월별 정밀 운세",
       sub: "재물 · 인연 타이밍 리포트",
       price: 3000,
@@ -46,7 +46,7 @@
       ]
     },
     naming: {
-      room: "작명소 · 이름풀이", label: "이 성씨", again: "같은 성씨로 다시 찾아도",
+      room: "작명소 · 이름풀이", label: "이 성씨", again: "같은 성씨로 찾아와도",
       title: "부족한 오행을 채우는 맞춤 추천 이름 3선",
       sub: "상세 획수 풀이 · 발음·자원 오행까지",
       price: 5000,
@@ -63,7 +63,7 @@
       ]
     },
     gungap: {
-      room: "궁합 정원", label: "이 두 사람", again: "같은 두 사람으로 다시 봐도",
+      room: "궁합 정원", label: "이 두 사람", again: "같은 두 사람으로 찾아와도",
       title: "2027년 두 사람의 결정적 시기",
       sub: "갈등 처방전 · 함께하는 팁",
       price: 3000,
@@ -509,6 +509,15 @@
       : r === "clash" ? "상극" : "조화";
   }
   const eKr = (e) => ELEM_KR[e] || e;
+  /* 받침에 맞는 조사 — '물과 불은' / '나무와 흙은' */
+  function hasJong(w) {
+    const s = String(w || "");
+    const c = s.charCodeAt(s.length - 1);
+    if (!(c >= 0xAC00 && c <= 0xD7A3)) return false;
+    return (c - 0xAC00) % 28 !== 0;
+  }
+  const withGwa = (w) => String(w) + (hasJong(w) ? "과" : "와");
+  const withEun = (w) => String(w) + (hasJong(w) ? "은" : "는");
 
   function namingSig(ctx) { return String(ctx.sur || "").trim(); }
 
@@ -765,12 +774,13 @@
     const bridge = relAB === "clash" ? mediator : (ea === eb ? E.ELEMS[(E.ELEMS.indexOf(ea) + 1) % 5] : E.ELEMS[(E.ELEMS.indexOf(ea) + 2) % 5]);
     const bf = ELEM_FIX[bridge];
     const lowPart = g.parts ? g.parts.slice().sort((x, y) => x.v - y.v)[0] : null;
-    const PART_ADVICE = {
-      "기질 궁합": "서로의 속도가 다릅니다. 약속 시간과 결정 속도를 맞추는 규칙 하나만 정해 두세요.",
-      "대화 궁합": "말의 온도가 다릅니다. 서운한 일은 그날 안에 사실만 말하고, 감정은 '나는 ~했다'로 전하세요.",
-      "생활 궁합": "생활 리듬(청소·수면·식사)에서 부딪힙니다. 역할을 나누고 기준을 종이에 적어 두세요.",
-      "재물 궁합": "돈 쓰는 기준이 다릅니다. 공동 지출은 한도와 기록 방식을 먼저 정하세요.",
-      "장기 안정": "먼 미래의 그림이 서로 다릅니다. 1년 뒤 계획을 각자 세 문장으로 적어 비교해 보세요."
+    const partAdvice = (n) => {
+      const k = String(n || "");
+      if (/끌림|기질/.test(k)) return "서로의 속도가 다릅니다. 약속 시간과 결정 속도를 맞추는 규칙 하나만 정해 두세요.";
+      if (/대화/.test(k)) return "말의 온도가 다릅니다. 서운한 일은 그날 안에 사실만 말하고, 감정은 '나는 ~했다'로 전하세요.";
+      if (/생활/.test(k)) return "생활 리듬(청소·수면·식사)에서 부딪힙니다. 역할을 나누고 기준을 종이에 적어 두세요.";
+      if (/마음|재물|돈/.test(k)) return "돈 쓰는 기준이 다릅니다. 공동 지출은 한도와 기록 방식을 먼저 정하세요.";
+      return "먼 미래의 그림이 서로 다릅니다. 1년 뒤 계획을 각자 세 문장으로 적어 비교해 보세요.";
     };
 
     return `
@@ -832,8 +842,8 @@
           <div class="pm-sechead"><b>갈등 처방전</b><small>다섯 가지</small></div>
           <ol class="pm-ol">
             <li><b>${relAB === "clash" ? "결정을 나눠 하세요." : relAB === "same" ? "한 번씩 양보하세요." : "고마움을 소리 내어 말하세요."}</b>
-              ${relAB === "clash" ? `${ELEM_WORD[ea] || ELEM_KR[ea]}과 ${ELEM_WORD[eb] || ELEM_KR[eb]}는 서로를 누르는 상극입니다. 큰 결정은 각자 정리해 하루를 두고 다시 이야기하면 부딪힘이 절반으로 줄어듭니다.` : relAB === "same" ? "같은 기운끼리 만나 힘이 배가되지만, 물러서지 않으면 부딪힙니다. '오늘은 네가 정해'를 번갈아 말해 보세요." : "한 사람이 다른 사람을 살리는 관계입니다. 그 살림이 당연해지지 않도록, 받은 것을 말로 돌려주세요."}</li>
-            <li><b>${lowPart ? lowPart.name : "대화"}부터 손보세요.</b> ${lowPart ? (PART_ADVICE[lowPart.name] || "작은 서운함을 그때그때 꺼내는 편이 오래갑니다.") : "작은 서운함을 그때그때 꺼내는 편이 오래갑니다."}</li>
+              ${relAB === "clash" ? `${withGwa(ELEM_WORD[ea] || ELEM_KR[ea])} ${withEun(ELEM_WORD[eb] || ELEM_KR[eb])} 서로를 누르는 상극입니다. 큰 결정은 각자 정리해 하루를 두고 다시 이야기하면 부딪힘이 절반으로 줄어듭니다.` : relAB === "same" ? "같은 기운끼리 만나 힘이 배가되지만, 물러서지 않으면 부딪힙니다. '오늘은 네가 정해'를 번갈아 말해 보세요." : "한 사람이 다른 사람을 살리는 관계입니다. 그 살림이 당연해지지 않도록, 받은 것을 말로 돌려주세요."}</li>
+            <li><b>${lowPart ? lowPart.name : "대화"}부터 손보세요.</b> ${lowPart ? partAdvice(lowPart.name) : "작은 서운함을 그때그때 꺼내는 편이 오래갑니다."}</li>
             <li><b>부딪히는 달을 미리 달력에 적어 두세요.</b> ${lows.map(r => r.start.m + "월").join("·")}에는 큰 결정과 오래된 이야기를 꺼내지 않는 것만으로도 관계가 편해집니다.</li>
             <li><b>${ELEM_KR[bridge]} 기운으로 사이를 풀어 보세요.</b> ${bf.color} 계열의 물건, ${bf.food}, ${bf.place} — 함께 이 기운을 곁에 두면 두 사람 사이의 통로가 넓어집니다.</li>
             <li><b>함께하는 날을 정해 두세요.</b> 매달 ${[6, 16, 26][hash(gungapSig(g)) % 3]}일처럼 숫자를 정해 두면, 바쁜 달에도 관계가 끊기지 않습니다.</li>
@@ -938,7 +948,12 @@
       $("#sheetBody").innerHTML = card;
       $("#overlay").classList.add("on");
     }
-    const close = () => { if (App.closeSheet) App.closeSheet(); else $("#overlay").classList.remove("on"); };
+    const close = () => {
+      if (App.closeSheet) App.closeSheet(); else $("#overlay").classList.remove("on");
+      /* 닫힌 시트의 내용을 비운다 — 화면 읽기·소리 읽기가 지난 결제 시트를 읽지 않도록 */
+      const sb = $("#sheetBody");
+      if (sb && !$("#overlay").classList.contains("on")) sb.innerHTML = "";
+    };
     const toast = (m) => { if (App.toast) App.toast(m, 3200); };
 
     const go = $("#pmGo");

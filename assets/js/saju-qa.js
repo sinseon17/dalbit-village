@@ -787,7 +787,7 @@
     if (!ov.classList.contains("on")) { if (btn) btn.remove(); return; }
     // 풀이 결과가 담긴 시트에만 단다(후원·설정·방문객 목록 같은 시트는 제외)
     const isResult = !!body.querySelector(".card, .advice-quote, .vp-line, .card-read") &&
-      !body.querySelector(".bc-mini, .bc-opt-grid, .bc-amount, .visitor-list, .list-row");
+      !body.querySelector(".bc-mini, .bc-opt-grid, .bc-amount, .visitor-list, .list-row, .pm-pay");
     const txt = isResult ? collectText(body, 1100) : "";
     if (txt.length < 50) { if (btn) btn.remove(); return; }
     if (btn) return;

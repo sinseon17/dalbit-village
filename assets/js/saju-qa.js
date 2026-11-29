@@ -725,7 +725,7 @@
   }
 
   /* ---------- 화면의 풀이 결과 읽기 ---------- */
-  const READ_SKIP = "#sqaCard, .sqa-card, .sqa-form, .sqa-chips, .sqa-log, .sqa-read-fab, .sqa-sheet-read, button, input, textarea, select, .disclaimer, .sqa-fine, script, style, nav, .dock, .hud-bottom";
+  const READ_SKIP = "#sqaCard, .sqa-card, .sqa-form, .sqa-chips, .sqa-log, .sqa-read-fab, .sqa-sheet-read, .pm-preview, .pm-blur, button, input, textarea, select, .disclaimer, .sqa-fine, script, style, nav, .dock, .hud-bottom";
   function collectText(root, max) {
     if (!root) return "";
     const out = [];

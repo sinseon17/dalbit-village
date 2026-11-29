@@ -763,6 +763,7 @@
       return { ...m, fa, fb, hA, hB, pair };
     });
     const pairWord = (v) => v >= 76 ? "함께 빛나는 달" : v >= 64 ? "무난한 달" : v >= 52 ? "엇갈리기 쉬운 달" : "부딪히기 쉬운 달";
+    const pairShort = (v) => v >= 76 ? "함께 좋아요" : v >= 64 ? "무난" : v >= 52 ? "엇갈림" : "부딪힘";
     const tops = rows.slice().sort((x, y) => y.pair - x.pair).slice(0, 3);
     const lows = rows.slice().sort((x, y) => x.pair - y.pair).slice(0, 2);
 
@@ -809,7 +810,7 @@
                 <div class="pm-cbars">
                   <div class="pm-cb">${barHTML(r.pair, "love")}<em>${r.pair}</em></div>
                 </div>
-                <div class="pm-cword">${pairWord(r.pair)}</div>
+                <div class="pm-cword">${pairShort(r.pair)}</div>
               </div>`).join("")}
           </div>
         </div>

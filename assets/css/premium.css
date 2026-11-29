@@ -180,7 +180,7 @@
   box-shadow: inset 0 1px 2px rgba(160, 130, 90, .12);
 }
 .pm-bar > i { display: block; height: 100%; border-radius: 999px; }
-.pm-cword { flex: 0 0 62px; font-size: 9.8px; color: #a3947f; text-align: right; line-height: 1.2; }
+.pm-cword { flex: 0 0 54px; font-size: 9.6px; color: #a3947f; text-align: right; line-height: 1.2; }
 
 /* 강조 카드 */
 .pm-hl { display: grid; gap: 7px; }

@@ -886,7 +886,7 @@
           </div>
         </div>
         <div class="pm-preview" aria-hidden="true">
-          <span class="pm-pvtag">미리보기</span>
+          <span class="pm-pvtag">미리보기 · 예시</span>
           <div class="pm-blur">${p.preview.map(t => `<p>${esc(t)}</p>`).join("")}
             <p>${esc(p.bullets[0])}</p><p>${esc(p.bullets[2] || p.bullets[1])}</p></div>
           <div class="pm-fade"></div>

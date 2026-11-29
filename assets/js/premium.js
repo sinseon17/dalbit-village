@@ -832,7 +832,7 @@
             ${lows.map(r => `
               <div class="pm-hcard n">
                 <div class="pm-hk">${r.start.m}월 · ${r.ganjiKr} <span>${period(r)}</span></div>
-                <div class="pm-hv">${r.pair}점 · ${pairWord(r.pair)}</div>
+                <div class="pm-hv">${r.pair}점</div>
                 <p>${r.hA === "chung" || r.hB === "chung" ? "이번 달 지지가 한 사람의 일지와 충을 이룹니다. 사소한 말이 크게 들리니, 중요한 이야기는 다음 달로." : "두 사람의 온도 차가 커지는 때입니다. 각자의 시간을 존중해 주세요."}</p>
               </div>`).join("")}
           </div>

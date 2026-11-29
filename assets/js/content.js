@@ -443,7 +443,7 @@
       mode, rel: relCtx, a: { name: nameA, gender: A.gender, sa: sa }, b: { name: nameB, gender: B.gender, sa: sb },
       score, sajuScore, parts, nameG, branchNote, yearNote, goodText, warnText,
       relTitle: relCtx ? relCtx.title : "", relNote: relCtx ? relCtx.note : "",
-      elemNote: `${E.ELEM_KR[ea]}(${ea})과 ${E.ELEM_KR[eb]}(${eb})의 만남 — ${rel === "give" ? `${E.ELEM_KR[ea]}이 ${E.ELEM_KR[eb]}을 살리는 상생 관계` : rel === "receive" ? `${E.ELEM_KR[eb]}이 ${E.ELEM_KR[ea]}을 살리는 상생 관계` : rel === "same" ? "같은 기운끼리 만나 힘이 배가되는 관계" : rel === "clash" ? "서로를 제어하는 상극 관계, 조율이 관건" : "서로 다른 기운이 무리 없이 공존하는 관계"}`,
+      elemNote: `${E.ELEM_KR[ea]}(${ea}) · ${E.ELEM_KR[eb]}(${eb})의 만남 — ${rel === "give" ? `${E.ELEM_KR[ea]}이 ${E.ELEM_KR[eb]}을 살리는 상생 관계` : rel === "receive" ? `${E.ELEM_KR[eb]}이 ${E.ELEM_KR[ea]}을 살리는 상생 관계` : rel === "same" ? "같은 기운끼리 만나 힘이 배가되는 관계" : rel === "clash" ? "서로를 제어하는 상극 관계, 조율이 관건" : "서로 다른 기운이 무리 없이 공존하는 관계"}`,
       advice: score >= 85 ? "지금의 온도를 유지하세요. 함께하는 작은 계획 하나가 관계를 더 단단하게 만듭니다."
         : score >= 70 ? "좋은 관계입니다. 다만 서로의 시간을 존중하는 규칙 하나를 정해 두면 오래갑니다."
           : "노력이 필요한 관계입니다. 맞추려 애쓰기보다 서로의 다름을 설명하는 대화가 먼저입니다."

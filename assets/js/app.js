@@ -1,6 +1,6 @@
 /* ============================================================
    달빛 운세 · app.js  (v2)
-   100% 무료 · 자율 복채(카카오페이) · 3D 상담실 · 기도/명상 정자
+   100% 무료 · 자율 복채(카카오페이) · 복채로 여는 정밀 리포트 · 3D 상담실 · 기도/명상 정자
    ============================================================ */
 (function () {
   "use strict";
@@ -10,6 +10,7 @@
   const V = window.DalbitVillage;
   const M = window.DalbitMeditation;
   const BGM = window.DalbitBGM;
+  const PM = window.DalbitPremium;
   const CFG = window.DALBIT_CONFIG || {};
 
   const LS_KEY = "dalbit_fortune_v2";
@@ -1110,10 +1111,13 @@
         </div>
       </details>
 
+      ${PM ? PM.saju(s) : ""}
+
       <p class="disclaimer">사주 풀이는 전통 명리학에 기반한 참고 콘텐츠이며, 미래를 단정하지 않습니다.</p>
     `;
     $("#btnSajuAgain").onclick = () => { S.sajuShown = false; renderSaju(); };
     bindBokchaeButtons(el);
+    if (PM) PM.bind(el, "saju", s);
   }
 
   /* ============================================================
@@ -1588,12 +1592,16 @@
         <p class="small" style="margin:6px 0 0">${esc(res.nudge)}</p>
         <button class="btn ghost sm" id="btnGungapMore" style="margin-top:12px">생년월일 넣고 더 깊이 보기</button>
       </div>` : ""}
+
+      ${PM ? PM.gungap(res) : ""}
+
       <p class="disclaimer">궁합은 두 사람의 기질과 흐름을 비교한 참고 콘텐츠입니다. 관계를 단정하지 않습니다.</p>
     `;
     $("#btnGungapBack").onclick = () => { G.step = 1; renderGungap(); };
     const more = $("#btnGungapMore");
     if (more) more.onclick = () => { G.step = 1; renderGungap(); };
     bindBokchaeButtons(el);
+    if (PM) PM.bind(el, "gungap", res);
   }
 
   /* ============================================================
@@ -1619,6 +1627,38 @@
     $$("#screen-naming .tab").forEach(b => b.onclick = () => { NM.tab = b.dataset.tab; renderNaming(); });
     if (NM.tab === "make") bindMake(); else bindCheck();
     bindBokchaeButtons(el);
+    if (PM) { const pc = namingPremiumCtx(); if (pc) PM.bind(el, "naming", pc); }
+  }
+
+  /* 작명·이름풀이 방의 복채 리포트 조건 — 지금 화면의 성씨·성별·생년월일을 그대로 넘긴다 */
+  function namingPremiumCtx() {
+    const surHanja = (sur) => {
+      const list = (window.SURNAMES || {})[sur] || [];
+      return list.length ? list[0][0] : null;
+    };
+    if (NM.tab === "make" && NM.rec) {
+      const sur = NM.rec.sur || "";
+      return {
+        sur: sur,
+        surnameHanja: NM.rec.surnameHanja || surHanja(sur),
+        gender: NM.rec.gender === "male" ? "male" : "female",
+        mood: NM.rec.moodKey || "bright",
+        birth: NM.birth || (S.profile && S.profile.birth) || null,
+        exclude: (NM.rec.list || []).map(c => c.givenKo)
+      };
+    }
+    if (NM.tab === "check" && NM.result) {
+      const r = NM.result;
+      return {
+        sur: r.surname,
+        surnameHanja: r.surnameHanja || surHanja(r.surname),
+        gender: (S.profile && S.profile.gender) || "female",
+        mood: "bright",
+        birth: (S.profile && S.profile.birth) || null,
+        exclude: [(r.chars || []).map(c => c.ko).join("")]
+      };
+    }
+    return null;
   }
 
   function namingMakeHTML() {
@@ -1704,7 +1744,7 @@
             <div class="g-item"><div class="k">정격</div><div class="v">${c.sagyeok.jeong.v}수 · ${c.sagyeok.jeong.s.grade}</div></div>
           </div>
           <div class="tiny" style="margin-top:8px">오행 흐름 ${c.elemFlow}${c.sajuHit ? ` · 부족한 ${esc(lackLabel)} 기운 보탬` : ""}${i === 0 ? " · 가장 추천하는 이름" : ""}</div>
-        </div>`).join("")}`;
+        </div>`).join("")}${PM ? PM.naming(namingPremiumCtx()) : ""}`;
   }
 
   function namingCheckHTML() {
@@ -1773,7 +1813,7 @@
         <p class="small" style="margin:0 0 7px">발음 오행(음령) — ${r.eum.map((e, i) => `${["성", "이름1", "이름2"][i] || ""} ${E.ELEM_KR[e]}(${e})`).join(" · ")}</p>
         <p class="small" style="margin:0 0 7px">한자 자원오행 — ${r.jaywon.map((e) => `${E.ELEM_KR[e]}(${e})`).join(" → ")}</p>
         <p class="small" style="margin:0">${r.meaning.join(" / ")}</p>
-      </div>`;
+      </div>${PM ? PM.naming(namingPremiumCtx()) : ""}`;
   }
 
   /* 작명 입력의 '태어난 날짜·시간'을 상태(NM.birth)에 옮겨 적는다 (비워 두면 null) */
@@ -1858,6 +1898,10 @@
         if (!rec.list.length) { toast("조건에 맞는 이름을 찾지 못했어요. 분위기를 바꿔 보세요."); return; }
         rec.sur = sur;
         rec.birthGiven = !!birth;
+        /* 복채 리포트가 쓸 조건 (성씨 한자·분위기 키) */
+        rec.surnameHanja = (($("#nm-surhanja") || {}).value)
+          || (window.SURNAMES[sur] ? window.SURNAMES[sur][0][0] : null);
+        rec.moodKey = mood;
         NM.rec = rec;
         S.usage.namingRuns = (S.usage.namingRuns || 0) + 1;
         S.profile = Object.assign({}, S.profile || {}, { surname: sur });
@@ -2322,6 +2366,7 @@
         <div class="list-row"><div>궁합</div><div class="r">${S.usage.gungapRuns || 0}회</div></div>
         <div class="list-row"><div>꿈풀이</div><div class="r">${S.usage.dreamCount || 0}회</div></div>
         <div class="list-row"><div>마당 놀이</div><div class="r">복주머니 ${S.mini.bag || 0} · 엽전 점 ${S.mini.coin || 0} · 소원풍등 ${S.mini.lanterns || 0} · 연못 동전 ${S.mini.pond || 0}</div></div>
+        <div class="list-row"><div>복채 열람 리포트</div><div class="r">${PM ? PM.count() : 0}건</div></div>
       </div>
       <div class="card">
         <div class="list-row"><div>배경음</div><div class="r link" id="lnkSound">${BGM && BGM.isMuted() ? "꺼짐 · 켜기" : "켜짐 · 끄기"}</div></div>
@@ -2457,6 +2502,9 @@
     settingsSheet,
     wishSheet,
     visitorSheet,
+    openSheet,
+    closeSheet,
+    toast,
     bokchae: (ctx) => Bokchae.open(ctx)
   };
   const HOSTS_TAB = new Set(["today", "saju", "tarot", "gungap", "naming", "dream", "meditation"]);

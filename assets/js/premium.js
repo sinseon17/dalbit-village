@@ -29,7 +29,7 @@
   /* ---------- 상품 ---------- */
   const PRODUCTS = {
     saju: {
-      room: "사주팔자 전각", label: "이 사주",
+      room: "사주팔자 전각", label: "이 사주", again: "같은 생년월일로 다시 봐도",
       title: "2027년 정미년 월별 정밀 운세",
       sub: "재물 · 인연 타이밍 리포트",
       price: 3000,
@@ -46,7 +46,7 @@
       ]
     },
     naming: {
-      room: "작명소 · 이름풀이", label: "이 성씨",
+      room: "작명소 · 이름풀이", label: "이 성씨", again: "같은 성씨로 다시 찾아도",
       title: "부족한 오행을 채우는 맞춤 추천 이름 3선",
       sub: "상세 획수 풀이 · 발음·자원 오행까지",
       price: 5000,
@@ -63,7 +63,7 @@
       ]
     },
     gungap: {
-      room: "궁합 정원", label: "이 두 사람",
+      room: "궁합 정원", label: "이 두 사람", again: "같은 두 사람으로 다시 봐도",
       title: "2027년 두 사람의 결정적 시기",
       sub: "갈등 처방전 · 함께하는 팁",
       price: 3000,
@@ -382,7 +382,7 @@
           <div>
             <div class="pm-kicker">복채로 열린 리포트</div>
             <div class="pm-rtitle">${name}의 2027년 정미년</div>
-            <div class="pm-rsub">丁未年 · ${period(rows[0])} 부터 12개월</div>
+            <div class="pm-rsub">丁未年 · 2027.2.4 ~ 2028.2.3 · 12개월</div>
           </div>
           <button class="chip plain" data-pm-fold="saju">접기</button>
         </div>
@@ -541,8 +541,11 @@
       });
       const grades = [c.sagyeok.won.s.grade, c.sagyeok.hyung.s.grade, c.sagyeok.i.s.grade, c.sagyeok.jeong.s.grade];
       const gAvg = grades.reduce((a, g) => a + (GS[g] || 60), 0) / 4;
-      const total = Math.round(gAvg * 0.62 + Math.min(100, 42 + hit * 9) * 0.38);
-      return { ...c, el1, el2, s1, s2, hit, hits, grades, total, surSt };
+      /* 성씨와 이름 사이, 이름 안에서 자원오행이 상극이면 순위를 낮춘다 */
+      const e0 = N.ELEM_OF[ctx.surnameHanja];
+      const clash = (N.rel(e0, el1) === "clash" ? 12 : 0) + (N.rel(el1, el2) === "clash" ? 8 : 0);
+      const total = Math.round(gAvg * 0.62 + Math.min(100, 42 + hit * 9) * 0.38) - clash;
+      return { ...c, el1, el2, s1, s2, hit, hits, grades, total, surSt, e0, clash };
     }).filter(d => !skip[d.givenKo]);
 
     let pool = lack.length ? detail.filter(d => d.hit > 0) : detail.slice();
@@ -600,7 +603,7 @@
         </div>
 
         ${list.map((d, i) => {
-          const e0 = N.ELEM_OF[ctx.surnameHanja];
+          const e0 = d.e0;
           const chain = `${eKr(e0)}(${sur}) → ${eKr(d.el1)}(${d.givenKo[0]}) → ${eKr(d.el2)}(${d.givenKo[1]})`;
           const r1 = N.rel(e0, d.el1), r2 = N.rel(d.el1, d.el2);
           return `
@@ -782,7 +785,7 @@
         </div>
 
         <div class="pm-sum">
-          <p>${esc(nmA)}은 <b>${dmA}</b>, ${esc(nmB)}은 <b>${dmB}</b>입니다. 두 사람의 일간은 ${relAB === "clash" ? "서로를 제어하는 상극" : relAB === "same" ? "같은 기운" : "서로를 살리는 상생"}의 관계이고, 일지는 ${esc(g.branchNote || "")}</p>
+          <p>${esc(nmA)}은 <b>${dmA}</b>, ${esc(nmB)}은 <b>${dmB}</b>입니다. 두 사람의 일간은 ${relAB === "clash" ? "서로를 제어하는 상극" : relAB === "same" ? "같은 기운" : "서로를 살리는 상생"}의 관계입니다. ${esc(g.branchNote || "")}</p>
           <p>2027년 정미년은 두 사람 모두에게 ${tenGod(ym.yStem, sa.pillars.day.s)} · ${tenGod(ym.yStem, sb.pillars.day.s)}의 기운이 들어오는 해입니다. 한 사람의 사정이 아니라 <b>두 사람의 달력이 겹치는 자리</b>를 봤습니다.</p>
           <p class="tiny">${lowPart ? `영역별로는 '${lowPart.name}'이 ${lowPart.v}점으로 가장 낮습니다.` : ""} 아래 달력은 상대의 일지와 이번 달 지지가 만나는 방식(합·충)까지 반영했습니다.</p>
         </div>
@@ -829,7 +832,7 @@
           <div class="pm-sechead"><b>갈등 처방전</b><small>다섯 가지</small></div>
           <ol class="pm-ol">
             <li><b>${relAB === "clash" ? "결정을 나눠 하세요." : relAB === "same" ? "한 번씩 양보하세요." : "고마움을 소리 내어 말하세요."}</b>
-              ${relAB === "clash" ? `${ELEM_KR[ea]}과 ${ELEM_KR[eb]}는 서로를 누르는 상극입니다. 큰 결정은 각자 정리해 하루를 두고 다시 이야기하면 부딪힘이 절반으로 줄어듭니다.` : relAB === "same" ? "같은 기운끼리 만나 힘이 배가되지만, 물러서지 않으면 부딪힙니다. '오늘은 네가 정해'를 번갈아 말해 보세요." : "한 사람이 다른 사람을 살리는 관계입니다. 그 살림이 당연해지지 않도록, 받은 것을 말로 돌려주세요."}</li>
+              ${relAB === "clash" ? `${ELEM_WORD[ea] || ELEM_KR[ea]}과 ${ELEM_WORD[eb] || ELEM_KR[eb]}는 서로를 누르는 상극입니다. 큰 결정은 각자 정리해 하루를 두고 다시 이야기하면 부딪힘이 절반으로 줄어듭니다.` : relAB === "same" ? "같은 기운끼리 만나 힘이 배가되지만, 물러서지 않으면 부딪힙니다. '오늘은 네가 정해'를 번갈아 말해 보세요." : "한 사람이 다른 사람을 살리는 관계입니다. 그 살림이 당연해지지 않도록, 받은 것을 말로 돌려주세요."}</li>
             <li><b>${lowPart ? lowPart.name : "대화"}부터 손보세요.</b> ${lowPart ? (PART_ADVICE[lowPart.name] || "작은 서운함을 그때그때 꺼내는 편이 오래갑니다.") : "작은 서운함을 그때그때 꺼내는 편이 오래갑니다."}</li>
             <li><b>부딪히는 달을 미리 달력에 적어 두세요.</b> ${lows.map(r => r.start.m + "월").join("·")}에는 큰 결정과 오래된 이야기를 꺼내지 않는 것만으로도 관계가 편해집니다.</li>
             <li><b>${ELEM_KR[bridge]} 기운으로 사이를 풀어 보세요.</b> ${bf.color} 계열의 물건, ${bf.food}, ${bf.place} — 함께 이 기운을 곁에 두면 두 사람 사이의 통로가 넓어집니다.</li>
@@ -872,6 +875,7 @@
           </div>
         </div>
         <div class="pm-preview" aria-hidden="true">
+          <span class="pm-pvtag">미리보기</span>
           <div class="pm-blur">${p.preview.map(t => `<p>${esc(t)}</p>`).join("")}
             <p>${esc(p.bullets[0])}</p><p>${esc(p.bullets[2] || p.bullets[1])}</p></div>
           <div class="pm-fade"></div>
@@ -923,7 +927,7 @@
             </div>
           </div>
         </div>
-        <p class="pm-note">이 마을은 서버 없이 기기 안에서만 계산합니다. 그래서 송금을 자동으로 확인하지 못하고, <b>보내 주신 마음을 믿고 바로 열어 드립니다.</b> 같은 ${esc(p.label)}에서는 다시 보내지 않아도 계속 열람됩니다.</p>
+        <p class="pm-note">이 마을은 서버 없이 기기 안에서만 계산합니다. 그래서 송금을 자동으로 확인하지 못하고, <b>보내 주신 마음을 믿고 바로 열어 드립니다.</b> ${esc(p.again || "")} 이 기기에서는 다시 보내지 않아도 계속 열람됩니다.</p>
         <p class="pm-note">송금이 어려우면 <a href="mailto:${esc(CFG.SUPPORT_EMAIL || "")}">${esc(CFG.SUPPORT_EMAIL || "")}</a> 으로 알려 주세요.</p>
         <button class="btn ghost sm" id="pmCancel" style="margin-top:10px">닫기</button>
       </div>`;

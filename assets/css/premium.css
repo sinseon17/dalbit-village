@@ -48,7 +48,13 @@
 .pm-preview {
   position: relative; margin-top: 12px; border-radius: 18px; overflow: hidden;
   background: #fffdf8; border: 1.5px solid #f6e3c6;
-  padding: 11px 12px; min-height: 84px;
+  padding: 24px 12px 11px; min-height: 84px;
+}
+.pm-pvtag {
+  position: absolute; top: 7px; right: 8px; z-index: 2;
+  font-family: var(--font-title); font-size: 9px; letter-spacing: .04em;
+  color: #9a6a10; background: rgba(255, 243, 214, .94); border: 1px solid #f2ddb2;
+  padding: 2px 7px; border-radius: 999px;
 }
 .pm-preview .pm-blur {
   filter: blur(4.4px); opacity: .62; transform: scale(1.01);

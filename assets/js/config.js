@@ -30,13 +30,13 @@ window.DALBIT_CONFIG = {
      · KAKAOPAY_URLS : 리포트별 송금 링크. 비우면 위 공용 복채 링크를 쓴다.
      · CODES         : 열람 코드를 쓰고 싶을 때만 채운다(예: ["2027SAJU"]).
                        비어 있으면 '복채 보냈어요 · 리포트 열기' 버튼으로 이 기기에서 바로 연다.
-     · PRICES        : 기본 가격(사주 3000 · 작명 5000 · 궁합 3000)을 바꿀 때만 채운다.
+     · PRICES        : 복채 가격. 지금은 세 리포트 모두 1,000원으로 통일했다(2026-11-29).
      서버가 없어 송금을 자동 확인하지 못한다. 그래서 결제 시트에 그 사실을 그대로 적고,
      보내 주신 마음을 믿고 기기 안에서 연다(같은 사주·같은 두 사람은 다시 열지 않아도 된다). */
   PREMIUM: {
     KAKAOPAY_URLS: { saju: "", naming: "", gungap: "" },
     CODES: { saju: [], naming: [], gungap: [] },
-    PRICES: {}
+    PRICES: { saju: 1000, naming: 1000, gungap: 1000 }
   },
 
   APP_VERSION: "2.0.0",

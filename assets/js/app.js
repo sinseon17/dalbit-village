@@ -986,6 +986,11 @@
           ${birthForm("sj", p ? { ...p.birth, name: p.name } : null)}
           <button class="btn" id="btnSaju" style="margin-top:18px">사주 보기</button>
         </div>
+        <button class="ap-banner" type="button" data-go="apply">
+          <span class="ic">🎁</span>
+          <span class="tx"><b>무료 사주 신청</b><span>정통사주·신년운세·재물·궁합까지 모두 무료 · PDF로 보내 드려요</span></span>
+          <span class="go">신청</span>
+        </button>
         <p class="tiny center" style="margin-top:12px">음력·윤달·시간 모름까지 지원합니다 · 1930~2049년</p>
         <p class="disclaimer">사주 풀이는 전통 명리학에 기반한 참고 콘텐츠이며, 미래를 단정하지 않습니다.</p>
       `;
@@ -2496,6 +2501,7 @@
       if (tab === "naming") renderNaming();
       if (tab === "dream") { DR.result = null; renderDream(); }
       if (tab === "meditation") renderMeditation();
+      if (tab === "apply" && window.DalbitApply) window.DalbitApply.render();
     },
     profileSheet,
     welcomeSheet,

@@ -988,7 +988,7 @@
         </div>
         <button class="ap-banner" type="button" data-go="apply">
           <span class="ic">📝</span>
-          <span class="tx"><b>정밀 사주풀이 PDF 리포트 · 1,000원 신청하기</b><span>정통사주·신년운세·재물·궁합 중 골라 신청하면 이메일로 PDF를 보내 드려요</span></span>
+          <span class="tx"><b>정밀 사주풀이 PDF 리포트</b><span>1,000원 · 고른 사주를 이메일 PDF로 보내 드려요</span></span>
           <span class="go">신청하기</span>
         </button>
         <p class="tiny center" style="margin-top:12px">여기서 보는 사주는 그대로 무료 · <b>PDF 리포트만 편당 1,000원</b> (음력·윤달·시간 모름 지원)</p>

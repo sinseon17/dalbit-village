@@ -124,7 +124,7 @@
           받으실 이메일로 <b>사주풀이 PDF</b>를 보내 드려요.</p>
         <div class="ap-price-line">
           <span class="ap-price-tag">가벼운 복채 1,000원</span>
-          <span>패키지 하나에 1,000원 · 고른 만큼만 내세요</span>
+          <span>하나에 1,000원 · 고른 만큼만</span>
         </div>
       </div>
 

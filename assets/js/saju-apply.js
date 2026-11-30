@@ -11,6 +11,9 @@
 
   const APPLY_EMAIL = "khj1005k@gmail.com";
   const ENDPOINT = "https://formsubmit.co/ajax/" + APPLY_EMAIL;
+  const POST_ENDPOINT = "https://formsubmit.co/" + APPLY_EMAIL;
+  /* FormSubmit 이 접수를 마치면 돌아오는 페이지 — 숨김 프레임이 이 주소가 되면 접수 성공으로 본다 */
+  const OK_URL = (location.origin + location.pathname).replace(/[^/]*$/, "") + "apply-ok.html";
   const LS_LAST = "dalbit_apply_last_v1";
 
   /* 패키지 — 지금은 전부 무료 */
@@ -349,26 +352,32 @@
   }
 
   /* ---------------- 접수 보내기 ---------------- */
-  async function sendForm(a) {
-    const body = {
-      _subject: `[달빛운세] 무료 사주 신청 - ${a.name}`,
-      _template: "table",
-      _captcha: "false",
-      email: a.email,                       // 회신 주소(신청자 메일)
-      "신청번호": a.no,
-      "접수시각": a.at,
-      "패키지": a.pkgs.join(" / "),
-      "이름": a.name,
-      "연락처": a.contact,
-      "이메일(PDF 받을 곳)": a.email,
-      "성별": a.gender,
-      "생년월일": a.birth,
-      "태어난 시간": a.time,
-      "궁금한 점": a.question || "(없음)",
-      "신청경로": "달빛 운세 마을 웹 (무료 사주 신청)"
-    };
+  function fieldsOf(a) {
+    return [
+      ["_subject", `[달빛운세] 무료 사주 신청 - ${a.name}`],
+      ["_template", "table"],
+      ["_captcha", "false"],
+      ["email", a.email],                      // 회신 주소(신청자 메일)
+      ["신청번호", a.no],
+      ["접수시각", a.at],
+      ["패키지", a.pkgs.join(" / ")],
+      ["이름", a.name],
+      ["연락처", a.contact],
+      ["이메일(PDF 받을 곳)", a.email],
+      ["성별", a.gender],
+      ["생년월일", a.birth],
+      ["태어난 시간", a.time],
+      ["궁금한 점", a.question || "(없음)"],
+      ["신청경로", "달빛 운세 마을 웹 (무료 사주 신청)"]
+    ];
+  }
+
+  /* ① ajax 주소로 JSON POST (빠르고 결과가 분명하다) */
+  async function sendAjax(a) {
+    const body = {};
+    fieldsOf(a).forEach(([k, v]) => { body[k] = v; });
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 15000);
+    const timer = setTimeout(() => ctl.abort(), 12000);
     try {
       const res = await fetch(ENDPOINT, {
         method: "POST",
@@ -379,12 +388,59 @@
       let j = null;
       try { j = await res.json(); } catch (e) { j = null; }
       const ok = res.ok && j && (j.success === "true" || j.success === true);
-      return { ok: !!ok, status: res.status, answer: j };
+      return !!ok;
     } catch (e) {
-      return { ok: false, error: e && e.name === "AbortError" ? "timeout" : "network" };
+      return false;
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  /* ② 일반 폼 POST — 숨김 프레임으로 보내고, 돌아온 페이지가 우리 '접수 완료' 면 성공 */
+  function sendFormPost(a) {
+    return new Promise((resolve) => {
+      let frame = document.getElementById("apSendFrame");
+      if (!frame) {
+        frame = document.createElement("iframe");
+        frame.id = "apSendFrame";
+        frame.name = "apSendFrame";
+        frame.title = "신청 접수";
+        frame.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;border:0;opacity:0";
+        document.body.appendChild(frame);
+      }
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = POST_ENDPOINT;
+      form.target = "apSendFrame";
+      form.acceptCharset = "UTF-8";
+      form.style.display = "none";
+      const put = (n, v) => {
+        const i = document.createElement("input");
+        i.type = "hidden"; i.name = n; i.value = v;
+        form.appendChild(i);
+      };
+      fieldsOf(a).forEach(([k, v]) => put(k, v));
+      put("_next", OK_URL);
+
+      let done = false;
+      const finish = (ok) => { if (done) return; done = true; clearTimeout(timer); resolve(ok); };
+      const timer = setTimeout(() => finish(false), 18000);
+      frame.onload = () => {
+        let href = "";
+        try { href = frame.contentWindow.location.href; } catch (e) { return; }   // 아직 FormSubmit 페이지
+        if (href && href.indexOf(OK_URL.split("?")[0]) === 0) finish(true);
+      };
+      document.body.appendChild(form);
+      try { form.submit(); } catch (e) { finish(false); }
+      setTimeout(() => { if (form.parentNode) form.parentNode.removeChild(form); }, 0);
+    });
+  }
+
+  /* 두 길을 차례로 — 하나라도 통하면 접수된 것으로 본다 */
+  async function sendApply(a) {
+    if (await sendAjax(a)) return "ajax";
+    if (await sendFormPost(a)) return "post";
+    return "";
   }
 
   function mailtoLink(a) {
@@ -393,18 +449,22 @@
     return `mailto:${APPLY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
+  let sending = false;
   async function doSubmit(btn) {
+    if (sending) return;
     const err = validate();
     if (err) { toast(err, 2800); return; }
     const a = buildPayload();
+    sending = true;
     const old = btn.textContent;
     btn.disabled = true;
     btn.textContent = "신청서 보내는 중…";
-    const r = await sendForm(a);
-    try { localStorage.setItem(LS_LAST, JSON.stringify({ a: a, sent: !!r.ok, at: Date.now() })); } catch (e) { }
+    const how = await sendApply(a);
+    sending = false;
     btn.disabled = false;
     btn.textContent = old;
-    if (r.ok) {
+    try { localStorage.setItem(LS_LAST, JSON.stringify({ a: a, sent: !!how, at: Date.now() })); } catch (e) { }
+    if (how) {
       if (window.DalbitSound) window.DalbitSound.tone(880, .5, .1, "sine");
       renderDone(a, "sent");
     } else {
@@ -424,7 +484,7 @@
         <p class="h-sub" style="margin-top:6px">
           ${mode === "sent"
             ? "정성껏 풀어서 적어 주신 이메일로 <b>사주풀이 PDF</b>를 보내 드릴게요."
-            : "지금은 자동 접수가 막혀 있어요. 아래 <b>신청 내용 복사</b>나 <b>메일로 보내기</b>로 마저 보내 주세요."}
+            : "자동 접수가 지금은 막혀 있어요. <b>다시 보내기</b>를 한 번 더 눌러 보시고, 그래도 안 되면 아래 <b>메일로 보내기</b>로 마저 보내 주세요."}
         </p>
         <div class="ap-no">신청번호 <b>${esc(a.no)}</b></div>
       </div>
@@ -447,7 +507,8 @@
       ${mode === "sent"
         ? `<p class="tiny center" style="margin-top:12px">확인한 뒤 적어 주신 이메일로 보내 드립니다.<br>연락처로 먼저 인사드릴 수도 있어요.</p>
            <button class="btn ghost sm" id="apCopy" style="margin-top:14px">📋 신청 내용 복사</button>`
-        : `<a class="btn" id="apMail" href="${esc(mailtoLink(a))}" style="margin-top:14px;text-decoration:none">✉️ 메일로 보내기</a>
+        : `<button class="btn" id="apRetry" style="margin-top:14px">🔁 다시 보내기</button>
+           <a class="btn ghost sm" id="apMail" href="${esc(mailtoLink(a))}" style="margin-top:10px;text-decoration:none">✉️ 메일로 보내기</a>
            <button class="btn ghost sm" id="apCopy" style="margin-top:10px">📋 신청 내용 복사</button>
            <p class="tiny center" style="margin-top:10px">복사한 내용을 카톡이나 문자로 보내 주셔도 접수돼요.</p>`}
 
@@ -457,6 +518,16 @@
     `;
     const copyBtn = $("#apCopy", el);
     if (copyBtn) copyBtn.onclick = () => copySum(summaryText(a), copyBtn);
+    const retry = $("#apRetry", el);
+    if (retry) retry.onclick = async () => {
+      if (sending) return;
+      sending = true;
+      retry.disabled = true; retry.textContent = "다시 보내는 중…";
+      const how = await sendApply(a);
+      sending = false;
+      if (how) { if (window.DalbitSound) window.DalbitSound.tone(880, .5, .1, "sine"); renderDone(a, "sent"); }
+      else { retry.disabled = false; retry.textContent = "🔁 다시 보내기"; toast("아직 자동 접수가 막혀 있어요 · 메일로 보내 주세요", 3200); }
+    };
     const again = $("#apAgain", el);
     if (again) again.onclick = () => { resetSt(); render(); };
     const home = $("#apHome", el);

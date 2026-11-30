@@ -1,6 +1,6 @@
 /* ============================================================
    달빛 운세 · saju-apply.js
-   🎁 무료 사주 신청 — 신청 폼 + 접수(FormSubmit) + 접수 완료 화면
+   🎁 사주 리포트 신청(편당 1,000원) — 폼 + 접수(FormSubmit) + 접수 완료·카카오페이 결제
    ------------------------------------------------------------
    · static 웹이라 서버가 없다. formsubmit.co 의 ajax 주소로 POST 하고,
      막히면(미활성화·네트워크·CORS) 신청 요약을 복사하거나 mailto 로
@@ -9,17 +9,24 @@
 (function () {
   "use strict";
 
+  const CFG = window.DALBIT_CONFIG || {};
   const APPLY_EMAIL = "khj1005k@gmail.com";
+  /* 복채 — 패키지 하나에 1,000원 (2026-11-30 사용자 지시) */
+  const PRICE = 1000;
+  /* 카카오페이 송금 링크 — config.js 의 공용 복채 링크(premium.js 와 같은 곳)를 그대로 쓴다 */
+  const PAY_URL = String(CFG.KAKAOPAY_DONATION_URL || "").trim();
+  function won(n) { return Number(n || 0).toLocaleString("ko-KR"); }
   /* FormSubmit 이 준 비밀 문자열 — 공개 페이지 소스에 메일 주소가 그대로 보이지 않게 한다.
      (FormSubmit 첫 활성화 메일에서 알려 준 값 · 받는 메일은 같은 곳) */
   const FS_KEY = "86f2bf459baebf13b6e0fa99f446d28a";
   const ENDPOINT = "https://formsubmit.co/ajax/" + FS_KEY;
   const POST_ENDPOINT = "https://formsubmit.co/" + FS_KEY;
   /* FormSubmit 이 접수를 마치면 돌아오는 페이지 — 숨김 프레임이 이 주소가 되면 접수 성공으로 본다 */
-  const OK_URL = (location.origin + location.pathname).replace(/[^/]*$/, "") + "apply-ok.html";
+  const OK_BASE = (location.origin + location.pathname).replace(/[^/]*$/, "") + "apply-ok.html";
+  const OK_URL = OK_BASE;
   const LS_LAST = "dalbit_apply_last_v1";
 
-  /* 패키지 — 지금은 전부 무료 */
+  /* 패키지 — 하나에 1,000원 */
   const PACKAGES = [
     { id: "sinnyeon", ic: "🐑", nm: "[신년운세] 2027 정미년 운세", sub: "한 해 흐름과 달마다의 기운" },
     { id: "jeongtong", ic: "📜", nm: "[정통사주] 평생 보는 100년 사주", sub: "타고난 8자와 큰 흐름" },
@@ -83,6 +90,23 @@
     if (b.unknownTime) St.unknownTime = true;
   }
 
+  /* ---------------- 복채 합계 ---------------- */
+  /* 고른 패키지 × 1,000원 — 하나도 안 골랐으면 기준 금액(1,000원)을 보여 준다 */
+  function totalOf(a) { return (a && a.pkgs && a.pkgs.length ? a.pkgs.length : 0) * PRICE; }
+  function submitLabel() {
+    const n = St.pkgs.length * PRICE;
+    return won(n > 0 ? n : PRICE) + "원 사주 신청하기";
+  }
+  /* 선택 개수 · 합계 금액 · 버튼 글씨를 한 번에 맞춘다 */
+  function syncTotal(el) {
+    const root = el || document;
+    const cnt = St.pkgs.length;
+    const c = $("#apSelCnt", root), a = $("#apSelAmt", root), b = $("#apSubmit", root);
+    if (c) c.textContent = cnt;
+    if (a) a.textContent = won(cnt * PRICE);
+    if (b) b.textContent = submitLabel();
+  }
+
   /* ---------------- 화면 1 · 신청 폼 ---------------- */
   function formHTML() {
     const now = new Date();
@@ -94,17 +118,20 @@
 
     return `
       <div class="ap-head">
-        <div class="eyebrow">四柱 · 免費 相談</div>
-        <div class="h-title" style="margin-top:4px">무료 사주 신청</div>
+        <div class="eyebrow">四柱 · 相談</div>
+        <div class="h-title" style="margin-top:4px">사주 리포트 신청 · 편당 1,000원</div>
         <p class="h-sub">적어 주신 사연을 하나하나 읽고 정성껏 풀어 드립니다.<br>
           받으실 이메일로 <b>사주풀이 PDF</b>를 보내 드려요.</p>
-        <div class="ap-free-line"><span class="ap-free-tag">전 패키지 무료</span><span>복채 없이 신청만 하시면 됩니다</span></div>
+        <div class="ap-price-line">
+          <span class="ap-price-tag">가벼운 복채 1,000원</span>
+          <span>패키지 하나에 1,000원 · 고른 만큼만 내세요</span>
+        </div>
       </div>
 
       <!-- 패키지 선택 -->
       <div class="card" style="margin-top:13px">
         <label class="label" style="margin-bottom:2px">패키지 선택</label>
-        <p class="tiny" style="margin:0 0 9px">여러 개를 골라도 모두 무료예요.</p>
+        <p class="tiny" style="margin:0 0 9px">고른 패키지마다 1,000원이에요 · 여러 개를 골라도 됩니다.</p>
         <div class="pkg-list" id="apPkgs">
           ${PACKAGES.map(p => `
             <button type="button" class="pkg${St.pkgs.indexOf(p.id) >= 0 ? " on" : ""}" data-pkg="${p.id}" aria-pressed="${St.pkgs.indexOf(p.id) >= 0 ? "true" : "false"}">
@@ -113,9 +140,13 @@
                 <b class="pkg-nm">${esc(p.nm)}</b>
                 <i class="pkg-sub">${esc(p.sub)}</i>
               </span>
-              <span class="pkg-pr">무료</span>
+              <span class="pkg-pr">1,000원</span>
               <span class="pkg-tick" aria-hidden="true">✓</span>
             </button>`).join("")}
+        </div>
+        <div class="ap-total" aria-live="polite">
+          <span class="ap-total-k">선택 <b id="apSelCnt">${St.pkgs.length}</b>개</span>
+          <span class="ap-total-v">총 <b id="apSelAmt">${won(St.pkgs.length * PRICE)}</b>원</span>
         </div>
       </div>
 
@@ -208,8 +239,8 @@
         </div>
       </div>
 
-      <button class="btn" id="apSubmit" style="margin-top:16px">무료 사주 신청하기</button>
-      <p class="tiny center" style="margin-top:9px">신청 내용은 달빛 스튜디오 메일로만 접수됩니다.</p>
+      <button class="btn" id="apSubmit" style="margin-top:16px">${submitLabel()}</button>
+      <p class="tiny center" style="margin-top:9px">신청서를 보내면 <b>카카오페이 결제</b> 화면으로 이어져요 · 신청 내용은 달빛 스튜디오 메일로만 접수됩니다.</p>
       <p class="disclaimer">사주 풀이는 참고 콘텐츠입니다. 의료·투자·법률 판단의 근거가 될 수 없어요.</p>
     `;
   }
@@ -224,6 +255,7 @@
         const on = St.pkgs.indexOf(id) >= 0;
         b.classList.toggle("on", on);
         b.setAttribute("aria-pressed", on ? "true" : "false");
+        syncTotal(el);
         if (window.DalbitSound) window.DalbitSound.tone(660, .12, .06, "triangle");
       };
     });
@@ -283,6 +315,7 @@
 
     const submit = $("#apSubmit", el);
     if (submit) submit.onclick = () => doSubmit(submit);
+    syncTotal(el);
   }
 
   /* ---------------- 검증 ---------------- */
@@ -329,6 +362,7 @@
       birth,
       time,
       pkgs: pkgNames,
+      amount: pkgNames.length * PRICE,
       question: (St.question || "").trim(),
       at: nowStamp()
     };
@@ -337,11 +371,12 @@
   /* 메일 본문 / 복사용 요약 (같은 글로 두 곳에 쓴다) */
   function summaryText(a) {
     return [
-      "[달빛 운세 · 무료 사주 신청]",
+      "[달빛 운세 · 사주 리포트 신청]",
       "신청번호 : " + a.no,
       "접수시각 : " + a.at,
       "",
       "패키지 : " + a.pkgs.join(" / "),
+      "결제 금액 : " + won(totalOf(a)) + "원 (카카오페이)",
       "이름 : " + a.name,
       "연락처 : " + a.contact,
       "이메일(PDF 받을 곳) : " + a.email,
@@ -357,13 +392,14 @@
   /* ---------------- 접수 보내기 ---------------- */
   function fieldsOf(a) {
     return [
-      ["_subject", `[달빛운세] 무료 사주 신청 - ${a.name}`],
+      ["_subject", `[달빛운세] 사주 신청 - ${a.name} (${won(totalOf(a))}원)`],
       ["_template", "table"],
       ["_captcha", "false"],
       ["email", a.email],                      // 회신 주소(신청자 메일)
       ["신청번호", a.no],
       ["접수시각", a.at],
       ["패키지", a.pkgs.join(" / ")],
+      ["결제 예정 금액", `${won(totalOf(a))}원 (패키지 ${a.pkgs.length}개 × ${won(PRICE)}원 · 카카오페이)`],
       ["이름", a.name],
       ["연락처", a.contact],
       ["이메일(PDF 받을 곳)", a.email],
@@ -371,7 +407,7 @@
       ["생년월일", a.birth],
       ["태어난 시간", a.time],
       ["궁금한 점", a.question || "(없음)"],
-      ["신청경로", "달빛 운세 마을 웹 (무료 사주 신청)"]
+      ["신청경로", "달빛 운세 마을 웹 (사주 리포트 신청 · 편당 1,000원)"]
     ];
   }
 
@@ -423,7 +459,8 @@
         form.appendChild(i);
       };
       fieldsOf(a).forEach(([k, v]) => put(k, v));
-      put("_next", OK_URL);
+      /* _next 로 돌아온 apply-ok.html 이 금액·이름을 그대로 보여 줄 수 있게 넘긴다 */
+      put("_next", OK_URL + "?amt=" + totalOf(a) + "&nm=" + encodeURIComponent(a.name || ""));
 
       let done = false;
       const finish = (ok) => { if (done) return; done = true; clearTimeout(timer); resolve(ok); };
@@ -447,7 +484,7 @@
   }
 
   function mailtoLink(a) {
-    const subject = `[달빛운세] 무료 사주 신청 - ${a.name}`;
+    const subject = `[달빛운세] 사주 신청 - ${a.name}`;
     const body = summaryText(a);
     return `mailto:${APPLY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
@@ -476,6 +513,28 @@
   }
 
   /* ---------------- 화면 2 · 접수 완료 ---------------- */
+  /* 접수 완료 맨 위에 두는 결제 카드 — 금액은 고른 패키지 수 × 1,000원 */
+  function payCardHTML(a, mode) {
+    const amount = totalOf(a);
+    const name = (a.name || "신청자").trim();
+    const btn = PAY_URL
+      ? `<a class="ap-pay-btn" href="${esc(PAY_URL)}" target="_blank" rel="noopener">💛 카카오페이로 ${won(amount)}원 결제하기</a>`
+      : `<button class="ap-pay-btn" type="button" disabled>카카오페이 링크 준비 중</button>`;
+    return `
+      <div class="ap-pay">
+        <div class="ap-pay-hd">💛 카카오페이로 복채 보내기</div>
+        <div class="ap-pay-amt">${won(amount)}<span>원</span></div>
+        <p class="ap-pay-tx">
+          ${mode === "sent"
+            ? `<b>${esc(name)}</b>님 신청이 접수되었어요. 아래 버튼을 누르면 카카오페이로 넘어갑니다.`
+            : `신청서를 먼저 보내 주세요. 메일로 마저 보내신 뒤 아래 버튼으로 결제해 주세요.`}<br>
+          보낌 금액은 <b>${won(amount)}원</b> · 입금자명은 신청하신 이름 <b>${esc(name)}</b>으로 맞춰 주세요.
+        </p>
+        ${btn}
+        <p class="ap-pay-fine">결제가 확인되면 사주풀이 PDF를 적어 주신 이메일로 보내 드려요.</p>
+      </div>`;
+  }
+
   function renderDone(a, mode) {
     const el = $("#screen-apply");
     if (!el) return;
@@ -492,10 +551,13 @@
         <div class="ap-no">신청번호 <b>${esc(a.no)}</b></div>
       </div>
 
+      ${payCardHTML(a, mode)}
+
       <div class="card" style="margin-top:14px">
         <div class="eyebrow">신청 내용</div>
         <div class="sum" style="margin-top:8px">
           ${row("패키지", a.pkgs.join(" / "))}
+          ${row("결제 금액", won(totalOf(a)) + "원 (카카오페이)")}
           ${row("이름", a.name)}
           ${row("연락처", a.contact)}
           ${row("이메일", a.email)}

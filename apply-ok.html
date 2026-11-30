@@ -2,16 +2,18 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>신청 접수 완료 · 달빛 운세 마을</title>
 <style>
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; min-height: 100%; }
   body {
     display: flex; align-items: center; justify-content: center;
     background: #fffaf0; color: #42362a;
     font-family: "Gowun Dodum", "Malgun Gothic", -apple-system, sans-serif;
-    text-align: center; padding: 24px;
+    text-align: center; padding: 24px 22px;
+    box-sizing: border-box;
   }
+  .wrap { width: 100%; max-width: 380px; }
   .tick {
     width: 64px; height: 64px; margin: 0 auto 14px;
     border-radius: 50%;
@@ -20,13 +22,71 @@
   }
   h1 { font-size: 19px; margin: 0 0 8px; font-weight: 400; }
   p { margin: 0; font-size: 13px; color: #8d7f70; line-height: 1.7; }
+  .pay {
+    margin-top: 20px; padding: 16px 16px 15px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #fff8e3, #fff0cd);
+    border: 2px solid #ffd977;
+    box-shadow: 0 5px 0 #f3c860, 0 12px 22px rgba(220, 170, 60, .18);
+  }
+  .pay-hd { font-size: 13.5px; color: #8a5a0d; }
+  .pay-amt { margin-top: 4px; font-size: 32px; line-height: 1.1; color: #c07a12; }
+  .pay-amt span { font-size: 16px; color: #a2670f; }
+  .pay-tx { margin: 8px 0 12px; font-size: 12.5px; color: #8a6d43; }
+  .pay-tx b { color: #8a5a0d; }
+  .pay-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 54px; padding: 0 14px;
+    border-radius: 18px; text-decoration: none;
+    background: linear-gradient(180deg, #ffe45c, #f7c400);
+    color: #3d2f00; font-size: 16.5px;
+    box-shadow: 0 5px 0 #d9a900, 0 10px 18px rgba(200, 160, 0, .26);
+  }
+  .pay-fine { margin-top: 9px; font-size: 11px; color: #a3895f; }
+  .fine { margin-top: 16px; font-size: 11.5px; color: #b0a394; }
 </style>
 </head>
 <body>
-  <div>
+  <div class="wrap">
     <div class="tick">✓</div>
     <h1>신청이 접수되었습니다</h1>
-    <p>달빛 운세 마을 · 사주풀이 PDF는 적어 주신 이메일로 보내 드려요.<br>이 창은 닫으셔도 됩니다.</p>
+    <p>달빛 운세 마을 · 사주풀이 PDF는 적어 주신 이메일로 보내 드려요.</p>
+
+    <div class="pay">
+      <div class="pay-hd">💛 카카오페이로 복채 보내기</div>
+      <div class="pay-amt" id="payAmt">1,000<span>원</span></div>
+      <p class="pay-tx" id="payTx">보낼 금액은 <b>1,000원</b>입니다.</p>
+      <a class="pay-btn" id="payBtn" href="#" target="_blank" rel="noopener">💛 카카오페이로 1,000원 결제하기</a>
+      <p class="pay-fine">결제가 확인되면 사주풀이 PDF를 보내 드려요.</p>
+    </div>
+
+    <p class="fine">이 창은 닫으셔도 됩니다.</p>
   </div>
+
+  <script src="assets/js/config.js"></script>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search || "");
+      var amt = parseInt(q.get("amt") || "", 10);
+      if (!amt || amt < 0 || isNaN(amt)) amt = 1000;   // 기본: 패키지 1개 = 1,000원
+      var nm = String(q.get("nm") || "").trim();
+      var CFG = window.DALBIT_CONFIG || {};
+      var url = String(CFG.KAKAOPAY_DONATION_URL || "https://qr.kakaopay.com/FGy30hhGA").trim();
+      var amtTxt = amt.toLocaleString("ko-KR");
+
+      var amtEl = document.getElementById("payAmt");
+      amtEl.innerHTML = amtTxt + "<span>원</span>";
+
+      var tx = document.getElementById("payTx");
+      tx.innerHTML = "보낼 금액은 <b>" + amtTxt + "원</b>입니다." +
+        (nm ? "<br>입금자명은 신청하신 이름 <b>" + nm.replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        }) + "</b>으로 맞춰 주세요." : "");
+
+      var btn = document.getElementById("payBtn");
+      btn.textContent = "💛 카카오페이로 " + amtTxt + "원 결제하기";
+      if (url) btn.href = url; else btn.href = "#";
+    })();
+  </script>
 </body>
 </html>

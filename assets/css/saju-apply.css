@@ -176,6 +176,9 @@
 }
 .ap-banner:active { transform: translateY(1px); }
 
+/* ---------- 신청 방에서는 사주 '듣기' 동그라미를 감춤 ---------- */
+#room.ap-on #sqaReadFab { display: none !important; }
+
 /* 작은 화면 보정 */
 @media (max-height: 700px) {
   .pkg { padding: 11px 12px; }

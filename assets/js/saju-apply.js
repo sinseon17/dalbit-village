@@ -520,7 +520,10 @@
     const el = $("#screen-apply");
     if (!el) return;
     const fill = () => {
-      if (!el.classList.contains("hidden") && !el.innerHTML.trim()) Apply.render();
+      const on = !el.classList.contains("hidden");
+      const room = $("#room");
+      if (room) room.classList.toggle("ap-on", on);   // 신청 방에서는 '듣기' 동그라미를 숨긴다
+      if (on && !el.innerHTML.trim()) Apply.render();
     };
     if (window.MutationObserver) {
       new MutationObserver(fill).observe(el, { attributes: true, attributeFilter: ["class"], childList: true });

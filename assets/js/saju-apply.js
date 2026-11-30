@@ -594,7 +594,7 @@
       else { retry.disabled = false; retry.textContent = "🔁 다시 보내기"; toast("아직 자동 접수가 막혀 있어요 · 메일로 보내 주세요", 3200); }
     };
     const again = $("#apAgain", el);
-    if (again) again.onclick = () => { resetSt(); render(); };
+    if (again) again.onclick = () => { resetSt(); Apply.render(); };
     const home = $("#apHome", el);
     if (home) home.onclick = () => { if (window.DalbitApp) window.DalbitApp.leaveRoom(); };
     el.scrollTop = 0;

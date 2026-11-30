@@ -10,8 +10,11 @@
   "use strict";
 
   const APPLY_EMAIL = "khj1005k@gmail.com";
-  const ENDPOINT = "https://formsubmit.co/ajax/" + APPLY_EMAIL;
-  const POST_ENDPOINT = "https://formsubmit.co/" + APPLY_EMAIL;
+  /* FormSubmit 이 준 비밀 문자열 — 공개 페이지 소스에 메일 주소가 그대로 보이지 않게 한다.
+     (FormSubmit 첫 활성화 메일에서 알려 준 값 · 받는 메일은 같은 곳) */
+  const FS_KEY = "86f2bf459baebf13b6e0fa99f446d28a";
+  const ENDPOINT = "https://formsubmit.co/ajax/" + FS_KEY;
+  const POST_ENDPOINT = "https://formsubmit.co/" + FS_KEY;
   /* FormSubmit 이 접수를 마치면 돌아오는 페이지 — 숨김 프레임이 이 주소가 되면 접수 성공으로 본다 */
   const OK_URL = (location.origin + location.pathname).replace(/[^/]*$/, "") + "apply-ok.html";
   const LS_LAST = "dalbit_apply_last_v1";

@@ -209,31 +209,73 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  /* 실제 접속자가 아닌 연출용 이웃 (정적 웹) — at 은 오솔길 위의 시작 지점 */
+  /* 실제 접속자가 아닌 연출용 이웃 (정적 웹) — at 은 오솔길 위의 시작 지점.
+     사람 이름 대신, 접속할 때마다 아래 NICK_POOL 에서 겹치지 않게 뽑아 이름표를 붙인다. */
   const VISITORS = [
-    { key: "boyeong", name: "보영", age: 50, gender: "f", at: [452, 662], dir: 1, speed: 32, lines: ["궁합 정원 꽃이 참 곱네요", "50대 운세도 잘 나오더라고요"] },
-    { key: "doyun", name: "도윤", age: 50, gender: "m", at: [612, 700], dir: 1, speed: 30, lines: ["명상 정자에서 한숨 돌리고 왔어요", "목탁 소리 좋더라고요"] },
-    { key: "seoyeon", name: "서연", age: 20, gender: "f", at: [656, 522], dir: 1, speed: 42, lines: ["오늘 총운 88점! 기분 좋아요 ✨", "타로 보러 가는 중~"] },
-    { key: "jiwoo", name: "지우", age: 30, gender: "m", at: [700, 462], dir: 1, speed: 34, lines: ["카드 세 장, 뽑을까 말까", "전각 앞에서 고민 중…"] },
-    { key: "minjun", name: "민준", age: 10, gender: "m", at: [740, 372], dir: 1, speed: 46, lines: ["사주 보러 가는 길이에요", "오늘은 좋은 일이 생길 것 같아요"] },
-    { key: "haneul", name: "하늘", age: 30, gender: "f", at: [835, 446], dir: -1, speed: 40, lines: ["연못 다리 건너왔어요 🏮", "여기 걷기만 해도 마음이 편해져요"] }
+    { key: "guest1", age: 50, gender: "f", at: [452, 662], dir: 1, speed: 32, lines: ["궁합 정원 꽃이 참 곱네요", "50대 운세도 잘 나오더라고요"] },
+    { key: "guest2", age: 50, gender: "m", at: [612, 700], dir: 1, speed: 30, lines: ["명상 정자에서 한숨 돌리고 왔어요", "목탁 소리 좋더라고요"] },
+    { key: "guest3", age: 20, gender: "f", at: [656, 522], dir: 1, speed: 42, lines: ["오늘 총운 88점! 기분 좋아요 ✨", "타로 보러 가는 중~"] },
+    { key: "guest4", age: 30, gender: "m", at: [700, 462], dir: 1, speed: 34, lines: ["카드 세 장, 뽑을까 말까", "전각 앞에서 고민 중…"] },
+    { key: "guest5", age: 10, gender: "m", at: [740, 372], dir: 1, speed: 46, lines: ["사주 보러 가는 길이에요", "오늘은 좋은 일이 생길 것 같아요"] },
+    { key: "guest6", age: 30, gender: "f", at: [835, 446], dir: -1, speed: 40, lines: ["연못 다리 건너왔어요 🏮", "여기 걷기만 해도 마음이 편해져요"] }
   ];
+  /* 건물 안에 있는 이웃 — 여기(where)만 정해 두고 이름은 랜덤 닉네임을 붙인다 */
   const INSIDE = [
-    { name: "유진", where: "사주 전각에서 풀이 보는 중" },
-    { name: "태현", where: "오늘의 타로 앞에서 카드 뽑는 중" },
-    { name: "소연", where: "꿈풀이 찻집에서 차 한 잔" },
-    { name: "준호", where: "작명소에서 이름 고르는 중" },
-    { name: "보라", where: "명상 정자에서 쉬는 중" }
+    { where: "사주 전각에서 풀이 보는 중" },
+    { where: "오늘의 타로 앞에서 카드 뽑는 중" },
+    { where: "꿈풀이 찻집에서 차 한 잔" },
+    { where: "작명소에서 이름 고르는 중" },
+    { where: "명상 정자에서 쉬는 중" }
   ];
 
   /* ---------- 랜덤 닉네임 (머리 위 이름표) ----------
-     실제 이름 대신 처음 한 번 뽑아 localStorage 에 저장한 귀여운 닉네임을 보여 준다. */
-  const NICK_A = ["달빛", "햇살", "별빛", "복숭아", "은하수", "황금", "새벽", "초록", "보름달", "솔바람", "노을", "구름", "고운", "반짝"];
-  const NICK_B = ["토끼", "여우", "고양이", "꽃", "잉어", "이슬", "새싹", "곰", "사슴", "다람쥐", "나비", "수달", "별", "두꺼비"];
-  function makeNickname() {
-    const a = NICK_A[Math.floor(Math.random() * NICK_A.length)];
-    const b = NICK_B[Math.floor(Math.random() * NICK_B.length)];
-    return a + b;
+     운세·마을 분위기에 어울리는 귀여운 닉네임 풀. 접속(페이지 로드)할 때마다
+     이 풀에서 겹치지 않게 뽑아 이웃의 이름표로 나눠 주고,
+     '나'의 닉네임도 같은 풀에서 고른다(내 닉네임은 처음 뽑은 값을 기억). */
+  const NICK_POOL = [
+    "달빛토끼", "별사탕", "포근한구름", "행운냥이", "보름달", "솜사탕", "밤하늘", "산들바람",
+    "달빛여우", "반딧불", "은하수", "복숭아", "연등불", "새벽이슬", "구름솜", "노을빛",
+    "도토리", "달항아리", "따뜻한찻잔", "별자리", "밤산책", "솔바람", "꽃잎비", "햇살가득",
+    "조약돌", "무지개", "수정구슬", "행운별", "달빛고양이", "깜냥이", "복주머니", "소원등",
+    "산책곰", "새벽별", "포근달", "웃음꽃", "달래", "하늘다람쥐", "밤이슬", "첫눈"
+  ];
+  function shuffled(a) {
+    const out = a.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+  /* avoid 에 든 닉네임을 빼고 n개를 겹치지 않게 뽑는다 */
+  function drawNicknames(n, avoid) {
+    const skip = avoid || [];
+    let pool = NICK_POOL.filter((x) => skip.indexOf(x) < 0);
+    if (pool.length < n) pool = NICK_POOL.slice();
+    return shuffled(pool).slice(0, n);
+  }
+  function makeNickname(avoid) { return drawNicknames(1, avoid)[0]; }
+
+  /* 이번 접속에서 이웃에게 나눠 줄 닉네임 — 페이지를 열 때 한 번만 뽑는다 */
+  const GUEST_NAMES = (function () {
+    let mine = "";
+    try { mine = (localStorage.getItem("dalbit_nick") || "").trim(); } catch (e) { mine = ""; }
+    const names = drawNicknames(VISITORS.length + INSIDE.length, mine ? [mine] : []);
+    return {
+      walkers: names.slice(0, VISITORS.length),
+      inside: INSIDE.map((g, i) => ({ name: names[VISITORS.length + i], where: g.where }))
+    };
+  })();
+  function guestNameList() {
+    return GUEST_NAMES.walkers.concat(GUEST_NAMES.inside.map((g) => g.name));
+  }
+  function visitorsWithNames() {
+    return VISITORS.map((v, i) => {
+      const o = {};
+      for (const k in v) o[k] = v[k];
+      o.name = GUEST_NAMES.walkers[i];
+      return o;
+    });
   }
 
   const World = {
@@ -471,7 +513,7 @@
     },
 
     buildVisitors() {
-      this.visitors = VISITORS.map((v) => {
+      this.visitors = visitorsWithNames().map((v) => {
         const a = this.makeActor({ gender: v.gender, age: v.age, name: v.name });
         const node = nearestNode(v.at[0], v.at[1]);
         const o = {
@@ -548,7 +590,7 @@
       let n = "";
       try { n = (localStorage.getItem("dalbit_nick") || "").trim(); } catch (e) { n = ""; }
       if (!n) {
-        n = makeNickname();
+        n = makeNickname(guestNameList());   // 이웃 이름표와 겹치지 않게
         try { localStorage.setItem("dalbit_nick", n); } catch (e) { }
       }
       this.nick = n;
@@ -1007,18 +1049,16 @@
     },
 
     visitorsInfo() {
-      const walkers = VISITORS.filter((v, i) => {
-        const o = this.visitors[i];
-        return !o || !o.hidden;
-      });
+      const all = this.visitors || [];
+      const walkers = all.filter((v) => !v.hidden);
       return {
-        count: walkers.length + INSIDE.length + 1,
+        count: walkers.length + GUEST_NAMES.inside.length + 1,
         walking: walkers.map((v) => ({
           name: v.name,
           where: "오솔길을 걷는 중",
           gender: v.gender
         })),
-        inside: INSIDE.slice()
+        inside: GUEST_NAMES.inside.map((g) => ({ name: g.name, where: g.where }))
       };
     },
 

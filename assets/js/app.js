@@ -1,6 +1,6 @@
 /* ============================================================
    달빛 운세 · app.js  (v2)
-   100% 무료 · 자율 복채(카카오페이) · 복채로 여는 정밀 리포트 · 3D 상담실 · 기도/명상 정자
+   100% 무료 · 사주 리포트 신청(편당 1,000원 · 카카오페이) · 복채로 여는 정밀 리포트 · 3D 상담실 · 기도/명상 정자
    ============================================================ */
 (function () {
   "use strict";
@@ -987,11 +987,11 @@
           <button class="btn" id="btnSaju" style="margin-top:18px">사주 보기</button>
         </div>
         <button class="ap-banner" type="button" data-go="apply">
-          <span class="ic">🎁</span>
-          <span class="tx"><b>무료 사주 신청</b><span>정통사주·신년운세·재물·궁합까지 모두 무료 · PDF로 보내 드려요</span></span>
-          <span class="go">신청</span>
+          <span class="ic">📝</span>
+          <span class="tx"><b>정밀 사주풀이 PDF 리포트 · 1,000원 신청하기</b><span>정통사주·신년운세·재물·궁합 중 골라 신청하면 이메일로 PDF를 보내 드려요</span></span>
+          <span class="go">신청하기</span>
         </button>
-        <p class="tiny center" style="margin-top:12px">음력·윤달·시간 모름까지 지원합니다 · 1930~2049년</p>
+        <p class="tiny center" style="margin-top:12px">여기서 보는 사주는 그대로 무료 · <b>PDF 리포트만 편당 1,000원</b> (음력·윤달·시간 모름 지원)</p>
         <p class="disclaimer">사주 풀이는 전통 명리학에 기반한 참고 콘텐츠이며, 미래를 단정하지 않습니다.</p>
       `;
       bindBirthForm("sj");
@@ -2657,4 +2657,24 @@
   bootWorld();
   Chan.init();
   mountVisitBadge();
+
+  /* ---------- 인스타 직행 링크 ----------
+     https://sinseon17.github.io/dalbit-village/#apply   (또는 ?tab=apply·?page=apply)
+     로 들어오면 3D 마을 대신 사주 신청·결제 화면을 바로 연다. */
+  function wantedTab() {
+    const h = String(location.hash || "").replace(/^#\/?/, "").split("?")[0].toLowerCase();
+    let q = "";
+    try { q = String(new URLSearchParams(location.search || "").get("tab") || new URLSearchParams(location.search || "").get("page") || "").toLowerCase(); } catch (e) { q = ""; }
+    const t = h || q;
+    return (t === "apply" || t === "saju-apply" || t === "sajuapply") ? "apply" : "";
+  }
+  function openFromUrl() {
+    if (wantedTab() !== "apply") return;
+    if (App.current === "apply") return;
+    const go = () => { if (window.DalbitApply) App.go("apply"); };
+    /* 3D 마을이 먼저 그려진 뒤 방을 열어야 뒤로 가기·배경음이 꼬이지 않는다 */
+    setTimeout(go, 160);
+  }
+  window.addEventListener("hashchange", openFromUrl);
+  openFromUrl();
 })();

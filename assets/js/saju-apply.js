@@ -513,4 +513,33 @@
     }
   };
   window.DalbitApply = Apply;
+
+  /* app.js 가 예전 캐시본이어도 신청 방은 비지 않게 —
+     화면이 열리는 순간(class 변화) 스스로 그린다. */
+  (function watchScreen() {
+    const el = $("#screen-apply");
+    if (!el) return;
+    const fill = () => {
+      if (!el.classList.contains("hidden") && !el.innerHTML.trim()) Apply.render();
+    };
+    if (window.MutationObserver) {
+      new MutationObserver(fill).observe(el, { attributes: true, attributeFilter: ["class"], childList: true });
+    }
+    /* 독의 '신청'을 눌렀는데 app.js 가 모르는 탭이면 여기서 직접 연다 */
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest('#dock button[data-tab="apply"]');
+      if (!b) return;
+      setTimeout(() => {
+        if (el.classList.contains("hidden")) {
+          const room = $("#room");
+          if (room) { room.classList.add("on"); room.setAttribute("aria-hidden", "false"); }
+          const back = $("#hudBack"); if (back) back.hidden = false;
+          const bottom = $("#hudBottom"); if (bottom) bottom.classList.add("hide");
+          document.querySelectorAll(".room .screen").forEach(s => s.classList.add("hidden"));
+          el.classList.remove("hidden");
+        }
+        fill();
+      }, 0);
+    });
+  })();
 })();

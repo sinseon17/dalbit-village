@@ -779,6 +779,11 @@
     return root ? root.querySelector('.pm-slot[data-pm="' + type + '"]') : null;
   }
 
+  /* 리포트를 app.js 결과 화면 안에 담는 그릇 */
+  function cardShell(type, inner) {
+    return `<div class="pm-slot" data-pm="${type}">${inner}</div>`;
+  }
+
   /* 2026-12-03: 잠금·복채 없이 리포트를 그대로 펼친다 (전부 무료) */
   function renderSaju(s) {
     if (!s || s.error) return "";

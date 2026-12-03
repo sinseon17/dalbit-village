@@ -74,10 +74,11 @@
     margin: 0 !important; padding: 0 !important;
     background: #fff !important;
   }
-  /* 화면(3D 마을·HUD·시트)은 종이에서 모두 감춘다 */
-  body > *:not(.print-doc) { display: none !important; }
+  /* 결과 PDF로 저장할 때(body.pd-printing)만 화면(3D 마을·HUD·시트)을 감춘다.
+     결과 PDF 버튼 없이 브라우저 인쇄를 눌렀을 때는 화면 그대로 나온다. */
+  body.pd-printing > *:not(.print-doc) { display: none !important; }
 
-  .print-doc {
+  body.pd-printing .print-doc {
     display: block !important;
     background: #fff !important;
     color: #332d24;
@@ -87,7 +88,7 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .print-doc * { box-shadow: none !important; text-shadow: none !important; }
+  body.pd-printing .print-doc * { box-shadow: none !important; text-shadow: none !important; }
 
   /* 머리말 */
   .print-doc .pd-head {

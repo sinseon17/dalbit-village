@@ -406,6 +406,7 @@
     printPrevTitle = document.title;
     const nm = (S.profile && S.profile.name) ? "_" + S.profile.name : "";
     document.title = "달빛운세_" + (RESULT_LABEL[type] || "결과") + nm;
+    document.body.classList.add("pd-printing");   // 인쇄용 문서만 종이에 올린다
 
     const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     toast(mobile
@@ -414,6 +415,7 @@
 
     const restore = () => {
       document.title = printPrevTitle || "달빛 운세 마을";
+      document.body.classList.remove("pd-printing");
       setTimeout(() => { doc.innerHTML = ""; }, 2500);
     };
     window.addEventListener("afterprint", restore, { once: true });

@@ -233,6 +233,190 @@
     resetDeviceScroll();
   }
 
+  /* ============================================================
+     친구 초대 · 결과 PDF 저장 (사주·타로·꿈풀이·작명·궁합 공통)
+     ============================================================ */
+  const INVITE_URL = "https://sinseon17.github.io/dalbit-village/";
+  const INVITE_TITLE = "🌙 달빛 운세 마을";
+  const INVITE_TEXT = "무료 사주·2027 운세·타로·작명까지 다 무료예요! 같이 봐요 🌙";
+
+  /* 모바일은 공유창, PC·미지원 브라우저는 링크 복사 */
+  function inviteShare() {
+    const data = { title: INVITE_TITLE, text: INVITE_TEXT, url: INVITE_URL };
+    if (navigator.share) {
+      try {
+        navigator.share(data).catch((err) => {
+          if (err && err.name === "AbortError") return;   // 사용자가 공유창을 그냥 닫음
+          copyInviteLink();
+        });
+        return;
+      } catch (e) { /* 공유를 못 쓰는 브라우저 → 복사 */ }
+    }
+    copyInviteLink();
+  }
+
+  function legacyCopyInvite() {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = INVITE_URL;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, INVITE_URL.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyInviteLink() {
+    const done = () => toast("초대 링크가 복사됐어요! 친구에게 공유해 보세요 🌙", 3400);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(INVITE_URL)
+        .then(done)
+        .catch(() => (legacyCopyInvite() ? done() : inviteLinkSheet()));
+      return;
+    }
+    if (legacyCopyInvite()) done(); else inviteLinkSheet();
+  }
+
+  /* 복사가 막힌 브라우저 — 링크를 직접 골라 복사할 수 있게 보여 준다 */
+  function inviteLinkSheet() {
+    openSheet(`
+      <div class="grabber"></div>
+      <div class="eyebrow">친구 초대</div>
+      <div class="h-title" style="font-size:21px;margin-top:4px">초대 링크</div>
+      <p class="h-sub">아래 링크를 길게 눌러 복사한 뒤, 카카오톡·문자로 보내 주세요.</p>
+      <input class="input" id="inviteLinkInput" readonly value="${INVITE_URL}" style="margin-top:12px;font-size:14px">
+      <button class="btn" id="btnInviteSelect" type="button" style="margin-top:12px">링크 전체 선택하기</button>
+      <button class="btn ghost sm" id="btnInviteClose" type="button" style="margin-top:8px">닫기</button>
+    `);
+    const inp = $("#inviteLinkInput");
+    if (inp) {
+      inp.onfocus = () => { try { inp.select(); } catch (e) { } };
+      setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) { } }, 90);
+    }
+    $("#btnInviteSelect").onclick = () => { try { inp.focus(); inp.select(); } catch (e) { } };
+    $("#btnInviteClose").onclick = closeSheet;
+  }
+
+  /* 결과 화면 공통 버튼 — PDF 저장 + 친구 초대 + 초대 링크 */
+  const RESULT_LABEL = { saju: "사주", tarot: "타로", dream: "꿈풀이", naming: "작명", gungap: "궁합" };
+  function resultTools(type) {
+    const label = RESULT_LABEL[type] || "결과";
+    return `
+      <div class="tc-tools" data-tools="${type}">
+        <button class="btn" type="button" data-print="${type}">📄 ${label} 결과 PDF로 저장하기</button>
+        <div class="tc-tools-row">
+          <button class="tc-invite" type="button" data-invite="1">💌 친구 초대하기</button>
+          <span class="tc-link">초대 링크 <b>${INVITE_URL.replace(/^https?:\/\//, "")}</b></span>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- 결과 PDF(인쇄) ---------- */
+  const PRINT_META = {
+    saju: { title: "사주 풀이 리포트", who: "四柱八字 · 2027 정미년 정밀 운세" },
+    tarot: { title: "타로 리딩 리포트", who: "타로 · 3장 배열" },
+    dream: { title: "꿈풀이 리포트", who: "解夢 · 꿈의 상징" },
+    naming: { title: "작명 리포트", who: "作名 · 성명학" },
+    gungap: { title: "궁합 리포트", who: "宮合 · 두 사람의 흐름" }
+  };
+
+  function printWho() {
+    const p = S.profile;
+    const parts = [];
+    if (p && p.name) parts.push(p.name);
+    if (p && p.birth) parts.push(fmtBirth(p.birth));
+    if (p && p.gender) parts.push(p.gender === "male" ? "남성" : "여성");
+    return parts.join(" · ");
+  }
+
+  /* 화면에 그려진 결과지를 그대로 복제해 A4 문서로 만든다 (화면과 내용이 어긋나지 않게) */
+  function printDocHTML(type) {
+    const sheet = $("#screen-" + type + " [data-print-sheet]");
+    if (!sheet) return "";
+    const meta = PRINT_META[type] || { title: "결과 리포트", who: "" };
+    const clone = sheet.cloneNode(true);
+    clone.querySelectorAll("button, input, select, textarea, .disclaimer, .tc-tools, .tc-sage, .consult, .tc-toprow, .tc-chev").forEach(n => n.remove());
+    clone.querySelectorAll("details").forEach(d => { d.setAttribute("open", ""); });
+    /* 화면과 같은 문서에 두 번 들어가므로 id 는 접두사를 붙여 옮긴다
+       (게이지 링의 그라디언트처럼 url(#id) 로 서로를 가리키는 것이 있다) */
+    const idMap = new Map();
+    clone.querySelectorAll("[id]").forEach(n => {
+      const old = n.id;
+      const nid = "pd-" + old;
+      idMap.set(old, nid);
+      n.id = nid;
+    });
+    if (idMap.size) {
+      clone.querySelectorAll("*").forEach(n => {
+        Array.from(n.attributes).forEach(a => {
+          if (a.value && a.value.indexOf("url(") >= 0) {
+            let v = a.value;
+            idMap.forEach((nv, ov) => {
+              v = v.split("url(#" + ov + ")").join("url(#" + nv + ")")
+                   .split("url(#" + ov + "\")").join("url(#" + nv + "\")")
+                   .split("url('#" + ov + "')").join("url('#" + nv + "')");
+            });
+            if (v !== a.value) n.setAttribute(a.name, v);
+          }
+        });
+      });
+    }
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())}`;
+    return `
+      <div class="pd">
+        <header class="pd-head">
+          <div>
+            <div class="pd-brand">🌙 달빛 운세 마을</div>
+            <h1 class="pd-title">${esc(meta.title)}</h1>
+            <div class="pd-who">${esc(meta.who)}${printWho() ? " · " + esc(printWho()) : ""}</div>
+          </div>
+          <div class="pd-date">${stamp} 발행<br>sinseon17.github.io/dalbit-village</div>
+        </header>
+        <div class="pd-body">${clone.innerHTML}</div>
+        <footer class="pd-foot">
+          <span>🌙 달빛 운세 마을 · 사주 · 타로 · 궁합 · 작명 · 꿈풀이 모두 무료</span>
+          <span>참고용 콘텐츠이며 미래를 단정하지 않습니다.</span>
+        </footer>
+      </div>`;
+  }
+
+  let printPrevTitle = "";
+  function printResult(type) {
+    const doc = $("#printDoc");
+    if (!doc) return;
+    if (!$("#screen-" + type + " [data-print-sheet]")) { toast("먼저 결과를 봐 주세요"); return; }
+    doc.innerHTML = printDocHTML(type);
+    if (!doc.firstElementChild) { toast("인쇄할 내용을 찾지 못했어요"); return; }
+
+    /* 인쇄 창에서 'PDF로 저장'을 고르면 파일 이름이 이 제목으로 저장된다 */
+    printPrevTitle = document.title;
+    const nm = (S.profile && S.profile.name) ? "_" + S.profile.name : "";
+    document.title = "달빛운세_" + (RESULT_LABEL[type] || "결과") + nm;
+
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    toast(mobile
+      ? "인쇄 화면에서 ‘PDF로 저장’을 골라 주세요 📄"
+      : "인쇄 창에서 ‘PDF로 저장’을 선택하면 파일로 저장돼요 📄", 3800);
+
+    const restore = () => {
+      document.title = printPrevTitle || "달빛 운세 마을";
+      setTimeout(() => { doc.innerHTML = ""; }, 2500);
+    };
+    window.addEventListener("afterprint", restore, { once: true });
+    setTimeout(() => {
+      try { window.print(); } catch (e) {
+        restore();
+        toast("이 브라우저에서는 인쇄를 열 수 없어요");
+      }
+    }, mobile ? 520 : 280);
+  }
+
   /* #device 는 overflow:hidden 이지만, 브라우저가 입력칸을 화면에 보여 주려고
      안쪽을 스크롤해 두면 화면 전체가 위로 밀린 채 굳는다. 열고 닫을 때 되돌린다. */
   function resetDeviceScroll() {
@@ -913,6 +1097,7 @@
     const adviceOne = advParts.length > 1 ? advParts.slice(1).join(". ") : (advParts[0] || "");
 
     el.innerHTML = `
+      <div class="print-sheet" data-print-sheet="saju">
       <div class="tc-toprow">
         <div>
           <div class="k">四柱八字</div>
@@ -920,6 +1105,8 @@
         </div>
         <button class="chip plain" id="btnSajuAgain">다시 보기</button>
       </div>
+
+      ${resultTools("saju")}
 
       <div class="tc-sage">
         <img src="assets/img/sage-saju.webp" alt="사주 도사님">
@@ -978,6 +1165,7 @@
       ${PM ? PM.saju(s) : ""}
 
       <p class="disclaimer">사주 풀이는 전통 명리학에 기반한 참고 콘텐츠이며, 미래를 단정하지 않습니다.</p>
+      </div>
     `;
     $("#btnSajuAgain").onclick = () => { S.sajuShown = false; renderSaju(); };
     if (PM) PM.bind(el, "saju", s);
@@ -1146,11 +1334,14 @@
     const kwLast = kwOf(picks[2])[0] || picks[2].card.ko;
 
     el.innerHTML = `
+      <div class="print-sheet" data-print-sheet="tarot">
       <button class="chip plain" id="btnTarotBack">← 분야 다시 고르기</button>
       <div class="tc-thead">
         <div class="k">${esc(T.topic.label)} · ${picks.length}장 배열</div>
         <div class="t">${esc(nameLine)}</div>
       </div>
+
+      ${resultTools("tarot")}
 
       <div class="tc-cards3">
         ${picks.map((p, i) => `
@@ -1214,6 +1405,7 @@
         <button class="btn ghost" id="btnTarotShare">보관하기</button>
       </div>
       <p class="disclaimer">타로는 참고용 오락 콘텐츠입니다. 중요한 결정은 스스로 판단해 주세요.</p>
+      </div>
     `;
     $("#btnTarotBack").onclick = () => { T.topic = null; T.drawn = []; T.spread = []; renderTarot(); };
     $("#btnTarotAgain").onclick = () => { T.drawn = []; T.deep = false; T.spread = makeSpread(TAROT_SPREAD_N); renderTarot(); };
@@ -1374,6 +1566,7 @@
     const dayOf = (p) => (p && p.sa && p.sa.pillars && p.sa.pillars.day)
       ? `${E.CHEONGAN_KR[p.sa.pillars.day.s]}${E.GANJI_KR[p.sa.pillars.day.b]}일간` : "이름으로 봄";
     el.innerHTML = `
+      <div class="print-sheet" data-print-sheet="gungap">
       <button class="chip plain" id="btnGungapBack">← 다시 입력</button>
       <div class="eyebrow" style="margin-top:14px">宮合 · ${tag}</div>
       ${res.relTitle ? `<div class="chips" style="margin-top:8px"><span class="pill gold">${esc(res.relTitle)}</span></div>` : ""}
@@ -1397,6 +1590,8 @@
         </div>
         ${res.elemNote ? `<p class="center small" style="margin:9px 0 0">${esc(res.elemNote)}</p>` : ""}
       </div>
+
+      ${resultTools("gungap")}
 
       ${res.parts ? `
       <div class="card">
@@ -1455,6 +1650,7 @@
       ${PM ? PM.gungap(res) : ""}
 
       <p class="disclaimer">궁합은 두 사람의 기질과 흐름을 비교한 참고 콘텐츠입니다. 관계를 단정하지 않습니다.</p>
+      </div>
     `;
     $("#btnGungapBack").onclick = () => { G.step = 1; renderGungap(); };
     const more = $("#btnGungapMore");
@@ -1571,6 +1767,7 @@
     }
     const lackLabel = NM.rec.saju ? NM.rec.saju.lack.map(e => E.ELEM_KR[e]).join("·") : "";
     return `
+      <div class="print-sheet" data-print-sheet="naming">
       <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
         <div>
           <div class="eyebrow">${esc(NM.rec.mood)} ${esc(NM.rec.genderLabel || "")} 이름</div>
@@ -1578,6 +1775,8 @@
         </div>
         <button class="chip plain" id="btnMakeReset">다시</button>
       </div>
+
+      ${resultTools("naming")}
       ${NM.rec.saju
         ? `<div class="saju-note">🌿 사주 오행(${esc(lackLabel)} 기운)을 함께 보완했어요${NM.rec.saju.unknownTime ? " · 시간은 모름으로 보고 삼주로 계산" : ""}</div>`
         : (NM.rec.birthGiven ? `<div class="saju-note soft">넣어 주신 날짜로 사주를 읽지 못해 수리·발음으로만 골랐어요</div>` : "")}
@@ -1601,7 +1800,8 @@
             <div class="g-item"><div class="k">정격</div><div class="v">${c.sagyeok.jeong.v}수 · ${c.sagyeok.jeong.s.grade}</div></div>
           </div>
           <div class="tiny" style="margin-top:8px">오행 흐름 ${c.elemFlow}${c.sajuHit ? ` · 부족한 ${esc(lackLabel)} 기운 보탬` : ""}${i === 0 ? " · 가장 추천하는 이름" : ""}</div>
-        </div>`).join("")}${PM ? PM.naming(namingPremiumCtx()) : ""}`;
+        </div>`).join("")}${PM ? PM.naming(namingPremiumCtx()) : ""}
+      </div>`;
   }
 
   function namingCheckHTML() {
@@ -1633,6 +1833,7 @@
     }
     const r = NM.result;
     return `
+      <div class="print-sheet" data-print-sheet="naming">
       <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
         <div>
           <div class="eyebrow">이름 풀이</div>
@@ -1641,6 +1842,9 @@
         </div>
         <button class="chip plain" id="btnCheckReset">다시</button>
       </div>
+
+      ${resultTools("naming")}
+
       <div class="card gold-edge" style="margin-top:12px">
         <div style="display:flex;align-items:center;justify-content:space-between">
           <div>
@@ -1670,7 +1874,8 @@
         <p class="small" style="margin:0 0 7px">발음 오행(음령) — ${r.eum.map((e, i) => `${["성", "이름1", "이름2"][i] || ""} ${E.ELEM_KR[e]}(${e})`).join(" · ")}</p>
         <p class="small" style="margin:0 0 7px">한자 자원오행 — ${r.jaywon.map((e) => `${E.ELEM_KR[e]}(${e})`).join(" → ")}</p>
         <p class="small" style="margin:0">${r.meaning.join(" / ")}</p>
-      </div>${PM ? PM.naming(namingPremiumCtx()) : ""}`;
+      </div>${PM ? PM.naming(namingPremiumCtx()) : ""}
+      </div>`;
   }
 
   /* 작명 입력의 '태어난 날짜·시간'을 상태(NM.birth)에 옮겨 적는다 (비워 두면 null) */
@@ -1866,6 +2071,7 @@
     const r = DR.result;
     const tagCls = ["길", "대길"].includes(r.tag) ? "badge-good" : r.tag === "주의" ? "badge-bad" : "badge-mid";
     el.innerHTML = `
+      <div class="print-sheet" data-print-sheet="dream">
       <button class="chip plain" id="btnDreamBack">← 다른 꿈 풀기</button>
       ${consult("dream", "꿈이 들려준 이야기예요. 천천히 읽어 보세요.", { compact: true })}
       <div class="card gold-edge" style="margin-top:12px">
@@ -1878,6 +2084,9 @@
         ${r.text2 ? `<p class="small" style="margin:9px 0 0">${esc(r.text2)}</p>` : ""}
         <div class="chips" style="margin-top:12px">${r.matched.map(m => `<span class="pill gold">${esc(m)}</span>`).join("")}</div>
       </div>
+
+      ${resultTools("dream")}
+
       <div class="card tint-mint">
         <div class="eyebrow">달빛의 조언</div>
         <p class="advice-quote" style="margin-top:8px">${esc(r.advice)}</p>
@@ -1888,6 +2097,7 @@
       </div>
       <button class="btn ghost" id="btnDreamAgain" style="margin-top:12px">다른 꿈 풀기</button>
       <p class="disclaimer">꿈풀이는 전통 해몽 이론에 기반한 참고 콘텐츠입니다.</p>
+      </div>
     `;
     $("#btnDreamBack").onclick = () => { DR.result = null; renderDream(); };
     $("#btnDreamAgain").onclick = () => { DR.result = null; renderDream(); };
@@ -2220,6 +2430,10 @@
         <div class="list-row"><div>마당 놀이</div><div class="r">복주머니 ${S.mini.bag || 0} · 엽전 점 ${S.mini.coin || 0} · 소원풍등 ${S.mini.lanterns || 0} · 연못 동전 ${S.mini.pond || 0}</div></div>
       </div>
       <div class="card">
+        <div class="list-row"><div>💌 친구 초대하기</div><div class="r link" id="lnkInvite">링크 보내기</div></div>
+        <div class="list-row"><div>초대 링크</div><div class="r set-invite-url">sinseon17.github.io/dalbit-village</div></div>
+      </div>
+      <div class="card">
         <div class="list-row"><div>배경음</div><div class="r link" id="lnkSound">${BGM && BGM.isMuted() ? "꺼짐 · 켜기" : "켜짐 · 끄기"}</div></div>
         <div class="list-row"><div>개인정보처리방침</div><div class="r link" id="lnkPrivacy">보기</div></div>
         <div class="list-row"><div>버전</div><div class="r">${CFG.APP_VERSION || "2.0.0"}</div></div>
@@ -2230,6 +2444,7 @@
     `);
     $("#btnSetClose").onclick = closeSheet;
     $("#lnkPrivacy").onclick = () => { window.location.href = "privacy_policy.html"; };
+    $("#lnkInvite").onclick = () => inviteShare();
     $("#lnkSound").onclick = () => {
       const m = BGM.toggleMute();
       syncSoundBtn();
@@ -2320,12 +2535,18 @@
     visitorSheet,
     openSheet,
     closeSheet,
-    toast
+    toast,
+    inviteShare,
+    printResult
   };
   const HOSTS_TAB = new Set(["today", "saju", "tarot", "gungap", "naming", "dream", "meditation"]);
   window.DalbitApp = App;
 
   document.addEventListener("click", (e) => {
+    const printEl = e.target.closest("[data-print]");
+    if (printEl) { printResult(printEl.dataset.print); return; }
+    const inviteEl = e.target.closest("[data-invite]");
+    if (inviteEl) { inviteShare(); return; }
     const goEl = e.target.closest("[data-go]");
     if (goEl) {
       const t = goEl.dataset.go;

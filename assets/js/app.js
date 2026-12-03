@@ -1,6 +1,6 @@
 /* ============================================================
    달빛 운세 · app.js  (v2)
-   100% 무료 · 사주 리포트 신청(편당 1,000원 · 카카오페이) · 복채로 여는 정밀 리포트 · 3D 상담실 · 기도/명상 정자
+   전부 무료 · 정밀 리포트(사주 2027 월운·작명 3선·궁합 시기)까지 열림 · 3D 상담실 · 기도/명상 정자
    ============================================================ */
 (function () {
   "use strict";
@@ -21,8 +21,7 @@
     usage: {},
     lastSaju: null,
     lastGungap: null,
-    mini: { moktak: 0, beads: 0, wishes: [] },
-    bokchae: []
+    mini: { moktak: 0, beads: 0, wishes: [] }
   });
   let S = defaultState();
   try {
@@ -32,7 +31,6 @@
   S.usage = S.usage || {};
   S.mini = Object.assign({ moktak: 0, beads: 0, wishes: [] }, S.mini || {});
   if (typeof S.mini.lanterns !== "number") S.mini.lanterns = (S.mini.wishes || []).length || 0;
-  S.bokchae = S.bokchae || [];
 
   function save() {
     try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { }
@@ -122,137 +120,6 @@
         <stop offset="0%" stop-color="#ffd27a"/><stop offset="100%" stop-color="#f0a93c"/>
       </linearGradient></defs></svg>`;
   }
-
-  /* ============================================================
-     복채 (자율 복채 · 카카오페이)
-     ============================================================ */
-  const BOKCHAE_CTX = {
-    saju: {
-      label: "사주 복채", btn: "🧧 사주 복채 보내기", title: "사주 복채", icon: "☯️",
-      sub: "사주팔자 전각에 마음을 보태 주세요",
-      msg: "사주의 8개 챕터와 대운을 함께 봐 드렸어요. 마음이 닿으셨다면 사주 복채로 전해 주세요."
-    },
-    tarot: {
-      label: "타로 팁", btn: "✨ 타로 팁 보내기", title: "타로 팁(응원)", icon: "🔮",
-      sub: "오늘의 타로의 카드값을 보태 주세요",
-      msg: "카드 세 장이 건넨 이야기, 마음에 남으셨다면 응원의 팁으로 전해 주세요."
-    },
-    dream: {
-      label: "해몽 찻값", btn: "🍵 해몽 찻값 보태기", title: "해몽 찻값", icon: "🍵",
-      sub: "꿈풀이 찻집의 찻값을 보태 주세요",
-      msg: "간밤의 꿈을 함께 읽었어요. 찻집에 앉아 차 한 잔 나눈 마음으로 찻값을 보태 주세요."
-    },
-    naming: {
-      label: "작명 정성", btn: "✍️ 작명 정성 보태기", title: "작명 정성", icon: "✍️",
-      sub: "좋은 이름을 고른 정성을 보태 주세요",
-      msg: "이름에 담긴 뜻을 함께 골랐어요. 작명 선생님께 정성을 보태 주세요."
-    },
-    gungap: {
-      label: "인연 복채", btn: "💕 인연 복채 나누기", title: "인연 복채", icon: "💕",
-      sub: "두 사람의 인연에 복을 나눠 주세요",
-      msg: "두 사람의 기운을 맞춰 보았어요. 좋은 인연에 복채를 나눠 주세요."
-    },
-    meditation: {
-      label: "명상 정자 차 한 잔", btn: "☕ 명상 정자 차 한 잔 보태기", title: "명상 정자 차 한 잔", icon: "🔔",
-      sub: "명상 정자의 차 한 잔과 등불을 보태 주세요",
-      msg: "잠시 마음을 쉬어 가셨다면, 차 한 잔 나눈 마음으로 명상 정자를 밝혀 주세요."
-    },
-    wish: {
-      label: "소원풍등 기름값", btn: "🏮 소원풍등 기름값 보태기", title: "소원풍등 기름값", icon: "🏮",
-      sub: "하늘로 띄운 등불의 기름을 보태 주세요",
-      msg: "소원풍등을 하늘로 띄웠어요. 등불이 오래 타도록 기름값을 보태 주세요."
-    },
-    village: {
-      label: "자율 후원", btn: "🧧 자율 후원(복채)", title: "자율 후원(복채)", icon: "bag",
-      sub: "달빛 운세 마을을 가꿔 주세요",
-      msg: "달빛 운세 마을이 마음에 드셨다면, 자율 후원으로 응원해 주세요."
-    }
-  };
-
-  /* 후원 모달의 복주머니 그림 — 쌀그릇(공양미) 대신 쓰는 작은 복주머니 SVG */
-  const BC_BAG_SVG = `<svg class="bc-bagsvg" viewBox="0 0 48 52" aria-hidden="true">
-    <defs>
-      <radialGradient id="bcBagBody" cx=".35" cy=".22" r=".92">
-        <stop offset="0" stop-color="#ffa8b2"/><stop offset=".36" stop-color="#ef5063"/>
-        <stop offset=".76" stop-color="#c62a45"/><stop offset="1" stop-color="#8f1128"/>
-      </radialGradient>
-      <linearGradient id="bcBagGold" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff8d8"/><stop offset=".45" stop-color="#f8cd5f"/>
-        <stop offset="1" stop-color="#cf8f1c"/>
-      </linearGradient>
-    </defs>
-    <g stroke="url(#bcBagGold)" stroke-width="1.8" stroke-linecap="round">
-      <path d="M21.4 42.4v5"/><path d="M24 43v5"/><path d="M26.6 42.4v5"/>
-    </g>
-    <path d="M19.2 39.2h9.6l-1 3.4h-7.6z" fill="url(#bcBagGold)"/>
-    <path d="M24 16.4c6.2 0 10.6 4.8 11.2 11.6.8 8.4-3.5 15.6-11.2 15.6s-12-7.2-11.2-15.6C13.4 21.2 17.8 16.4 24 16.4z" fill="url(#bcBagBody)"/>
-    <path d="M19 17.9c1.9 2.9 8.1 2.9 10 0l-.9-3.7c-2.1 2.1-6.1 2.1-8.2 0z" fill="url(#bcBagBody)"/>
-    <path d="M17.6 13.2c2 3.3 10.7 3.3 12.7 0l-.9-3c-2.9 2.8-8 2.8-10.9 0z" fill="url(#bcBagGold)"/>
-    <path d="M20.3 10.9c0-3.5 1.5-5.4 3.7-5.4s3.7 1.9 3.7 5.4" fill="none" stroke="url(#bcBagGold)" stroke-width="2.1" stroke-linecap="round"/>
-    <circle cx="24" cy="5.6" r="2.1" fill="url(#bcBagGold)"/>
-    <ellipse cx="18" cy="26" rx="2.8" ry="4.8" fill="#fff" opacity=".24" transform="rotate(-18 18 26)"/>
-    <circle cx="24" cy="31" r="4.2" fill="none" stroke="url(#bcBagGold)" stroke-width="1.4" opacity=".92"/>
-    <circle cx="24" cy="31" r="1.3" fill="url(#bcBagGold)"/>
-  </svg>`;
-
-  function bokchaeMedal(cur) {
-    const ic = cur.icon || "🎁";
-    const inner = ic === "bag" ? BC_BAG_SVG : `<b class="bc-emoji">${ic}</b>`;
-    return `<span class="bc-medal">${inner}<i class="bc-coin" aria-hidden="true"></i></span>`;
-  }
-
-  function bokchaeURL(ctx) {
-    const per = (CFG.KAKAOPAY_DONATION_URLS || {})[ctx];
-    const u = (per && per.trim()) || (CFG.KAKAOPAY_DONATION_URL || "").trim();
-    return u || "";
-  }
-
-  const Bokchae = {
-    ctx: "village",
-    open(ctx) {
-      this.ctx = (ctx && BOKCHAE_CTX[ctx]) ? ctx : "village";
-      this.render();
-    },
-    render() {
-      const cur = BOKCHAE_CTX[this.ctx];
-      const hasURL = !!bokchaeURL(this.ctx);
-      openSheet(`
-        <div class="grabber"></div>
-        <div class="bc-mini">
-          ${bokchaeMedal(cur)}
-          <div class="h-title">${cur.title}</div>
-        </div>
-        <button class="btn bc-send" id="bcSend" style="margin-top:14px">${cur.btn}</button>
-        <button class="btn ghost sm" id="bcClose" style="margin-top:8px">닫기</button>
-        ${hasURL ? "" : `<p class="bc-note" id="bcSetupNote" style="margin-top:10px">카카오페이 송금 링크를 준비하고 있어요.</p>`}
-      `);
-      $("#bcClose").onclick = closeSheet;
-      $("#bcSend").onclick = () => this.send();
-    },
-    send() {
-      const url = bokchaeURL(this.ctx);
-      if (!url) {
-        toast("카카오페이 송금 링크를 준비 중이에요. 곧 열어 드릴게요!", 3200);
-        const note = $("#bcSetupNote");
-        if (note) {
-          note.innerHTML = "운영자가 카카오페이 송금 링크를 등록하면 이 버튼으로 바로 보내실 수 있어요.<br>그동안 마음을 담아 주셔서 감사합니다 🙏";
-          note.style.color = "#b5772a";
-        }
-        return;
-      }
-      S.bokchae.unshift({ ctx: this.ctx, at: new Date().toISOString() });
-      S.bokchae = S.bokchae.slice(0, 30);
-      save();
-      try {
-        const w = window.open(url, "_blank", "noopener");
-        if (!w) window.location.href = url;
-      } catch (e) {
-        window.location.href = url;
-      }
-      closeSheet();
-      toast("카카오페이 창을 열었어요 · 마음 감사합니다 🙏", 3400);
-    }
-  };
 
   /* ============================================================
      공통 UI
@@ -801,7 +668,6 @@
     if (btn) btn.onclick = profileSheet;
     const back = $("#btnBackVillage", el);
     if (back) back.onclick = () => App.leaveRoom();
-    bindBokchaeButtons(el);
   }
   /* ============================================================
      2) 사주팔자
@@ -986,12 +852,6 @@
           ${birthForm("sj", p ? { ...p.birth, name: p.name } : null)}
           <button class="btn" id="btnSaju" style="margin-top:18px">사주 보기</button>
         </div>
-        <button class="ap-banner" type="button" data-go="apply">
-          <span class="ic">📝</span>
-          <span class="tx"><b>정밀 사주풀이 PDF 리포트</b><span>1,000원 · 이메일 PDF로 보내 드려요</span></span>
-          <span class="go">신청하기</span>
-        </button>
-        <p class="tiny center" style="margin-top:12px">여기서 보는 사주는 그대로 무료 · <b>PDF 리포트만 편당 1,000원</b> (음력·윤달·시간 모름 지원)</p>
         <p class="disclaimer">사주 풀이는 전통 명리학에 기반한 참고 콘텐츠이며, 미래를 단정하지 않습니다.</p>
       `;
       bindBirthForm("sj");
@@ -1022,7 +882,6 @@
           toast("사주 풀이가 열렸습니다");
         }, 1300);
       };
-      bindBokchaeButtons(el);
       return;
     }
 
@@ -1121,7 +980,6 @@
       <p class="disclaimer">사주 풀이는 전통 명리학에 기반한 참고 콘텐츠이며, 미래를 단정하지 않습니다.</p>
     `;
     $("#btnSajuAgain").onclick = () => { S.sajuShown = false; renderSaju(); };
-    bindBokchaeButtons(el);
     if (PM) PM.bind(el, "saju", s);
   }
 
@@ -1228,7 +1086,6 @@
         T.drawn = []; T.deep = false; T.spread = makeSpread(TAROT_SPREAD_N); T.busy = false;
         renderTarot();
       });
-      bindBokchaeButtons(el);
       return;
     }
 
@@ -1276,7 +1133,6 @@
         T.drawn = []; T.spread = makeSpread(TAROT_SPREAD_N); renderTarot();
         toast("카드를 다시 섞었어요");
       };
-      bindBokchaeButtons(el);
       return;
     }
 
@@ -1362,7 +1218,6 @@
     $("#btnTarotBack").onclick = () => { T.topic = null; T.drawn = []; T.spread = []; renderTarot(); };
     $("#btnTarotAgain").onclick = () => { T.drawn = []; T.deep = false; T.spread = makeSpread(TAROT_SPREAD_N); renderTarot(); };
     $("#btnTarotShare").onclick = () => toast("이 기기에 결과를 보관했습니다");
-    bindBokchaeButtons(el);
   }
 
   // 팬에서 카드 한 장을 눌렀을 때 — 뒤집고, 자리로 옮긴다
@@ -1509,7 +1364,6 @@
           renderGungap();
         }, canBirth ? 1300 : 900);
       };
-      bindBokchaeButtons(el);
       return;
     }
 
@@ -1605,7 +1459,6 @@
     $("#btnGungapBack").onclick = () => { G.step = 1; renderGungap(); };
     const more = $("#btnGungapMore");
     if (more) more.onclick = () => { G.step = 1; renderGungap(); };
-    bindBokchaeButtons(el);
     if (PM) PM.bind(el, "gungap", res);
   }
 
@@ -1631,11 +1484,10 @@
     `;
     $$("#screen-naming .tab").forEach(b => b.onclick = () => { NM.tab = b.dataset.tab; renderNaming(); });
     if (NM.tab === "make") bindMake(); else bindCheck();
-    bindBokchaeButtons(el);
     if (PM) { const pc = namingPremiumCtx(); if (pc) PM.bind(el, "naming", pc); }
   }
 
-  /* 작명·이름풀이 방의 복채 리포트 조건 — 지금 화면의 성씨·성별·생년월일을 그대로 넘긴다 */
+  /* 작명·이름풀이 방의 정밀 리포트 조건 — 지금 화면의 성씨·성별·생년월일을 그대로 넘긴다 */
   function namingPremiumCtx() {
     const surHanja = (sur) => {
       const list = (window.SURNAMES || {})[sur] || [];
@@ -1903,7 +1755,7 @@
         if (!rec.list.length) { toast("조건에 맞는 이름을 찾지 못했어요. 분위기를 바꿔 보세요."); return; }
         rec.sur = sur;
         rec.birthGiven = !!birth;
-        /* 복채 리포트가 쓸 조건 (성씨 한자·분위기 키) */
+        /* 정밀 리포트가 쓸 조건 (성씨 한자·분위기 키) */
         rec.surnameHanja = (($("#nm-surhanja") || {}).value)
           || (window.SURNAMES[sur] ? window.SURNAMES[sur][0][0] : null);
         rec.moodKey = mood;
@@ -2008,7 +1860,6 @@
           renderDream();
         }, 1100);
       };
-      bindBokchaeButtons(el);
       return;
     }
 
@@ -2040,7 +1891,6 @@
     `;
     $("#btnDreamBack").onclick = () => { DR.result = null; renderDream(); };
     $("#btnDreamAgain").onclick = () => { DR.result = null; renderDream(); };
-    bindBokchaeButtons(el);
   }
 
   /* ============================================================
@@ -2100,7 +1950,6 @@
       toast,
       onFinish: () => { }
     });
-    bindBokchaeButtons(el);
   }
 
   /* ============================================================
@@ -2229,7 +2078,6 @@
         </div>
       </div>
       <button class="btn" id="btnWish" style="margin-top:12px">등불에 새겨 띄우기</button>
-      <button class="btn ghost sm" id="btnWishOil" style="margin-top:8px">🏮 소원풍등 기름값 보태기</button>
       <button class="btn ghost sm" id="btnWishClose" style="margin-top:8px">닫기</button>
       ${S.mini.wishes.length ? `<div class="divider"></div><div class="eyebrow">지난 소원</div>` +
         S.mini.wishes.slice(0, 3).map(w => `<div class="list-row"><div style="font-size:13.5px">${esc(w.text)}</div><div class="r">${w.at}</div></div>`).join("") : ""}
@@ -2300,7 +2148,6 @@
     }
 
     $("#btnWishClose").onclick = closeSheet;
-    $("#btnWishOil").onclick = () => Bokchae.open("wish");
     $("#btnWish").onclick = () => {
       const text = ta.value.trim();
       if (text.length < 2) { toast("소원을 조금 더 적어 주세요"); return; }
@@ -2371,12 +2218,9 @@
         <div class="list-row"><div>궁합</div><div class="r">${S.usage.gungapRuns || 0}회</div></div>
         <div class="list-row"><div>꿈풀이</div><div class="r">${S.usage.dreamCount || 0}회</div></div>
         <div class="list-row"><div>마당 놀이</div><div class="r">복주머니 ${S.mini.bag || 0} · 엽전 점 ${S.mini.coin || 0} · 소원풍등 ${S.mini.lanterns || 0} · 연못 동전 ${S.mini.pond || 0}</div></div>
-        <div class="list-row"><div>복채 열람 리포트</div><div class="r">${PM ? PM.count() : 0}건</div></div>
       </div>
       <div class="card">
         <div class="list-row"><div>배경음</div><div class="r link" id="lnkSound">${BGM && BGM.isMuted() ? "꺼짐 · 켜기" : "켜짐 · 끄기"}</div></div>
-        <div class="list-row"><div>자율 후원(복채)</div><div class="r link" id="lnkBokchae">보내기</div></div>
-        
         <div class="list-row"><div>개인정보처리방침</div><div class="r link" id="lnkPrivacy">보기</div></div>
         <div class="list-row"><div>버전</div><div class="r">${CFG.APP_VERSION || "2.0.0"}</div></div>
         <div class="list-row"><div>만든 곳</div><div class="r">달빛 스튜디오</div></div>
@@ -2386,20 +2230,12 @@
     `);
     $("#btnSetClose").onclick = closeSheet;
     $("#lnkPrivacy").onclick = () => { window.location.href = "privacy_policy.html"; };
-    $("#lnkBokchae").onclick = () => Bokchae.open("village");
     $("#lnkSound").onclick = () => {
       const m = BGM.toggleMute();
       syncSoundBtn();
       $("#lnkSound").textContent = m ? "꺼짐 · 켜기" : "켜짐 · 끄기";
       toast(m ? "배경음을 껐습니다 🔇" : "배경음을 켰습니다 🔊");
     };
-  }
-
-  function bindBokchaeButtons(root) {
-    $$("[data-bokchae]", root).forEach(b => b.onclick = (e) => {
-      e.preventDefault();
-      Bokchae.open(b.dataset.bokchae);
-    });
   }
 
   /* ============================================================
@@ -2410,29 +2246,6 @@
      사용자가 직접 누른 효과음·음성만 울린다. */
   function bgmFor(tab) {
     return tab === "village" ? "village" : null;
-  }
-
-  const DONATE_BTN = {
-    village: { label: "🧧 후원", ctx: "village" },
-    today: { label: "🧧 후원", ctx: "village" },
-    saju: { label: "🧧 사주 복채", ctx: "saju" },
-    tarot: { label: "✨ 타로 팁", ctx: "tarot" },
-    dream: { label: "🍵 해몽 찻값", ctx: "dream" },
-    naming: { label: "✍️ 작명 정성", ctx: "naming" },
-    gungap: { label: "💕 인연 복채", ctx: "gungap" },
-    meditation: { label: "☕ 명상 정자 차", ctx: "meditation" }
-  };
-
-  /* 상단 후원 버튼은 글씨 없이 복주머니 그림만 보여 준다(방마다 어느 복채인지는 data-ctx 로만 넘긴다). */
-  function syncDonateBtn(tab) {
-    const b = $("#btnDonate");
-    if (!b) return;
-    const cur = DONATE_BTN[tab] || DONATE_BTN.village;
-    b.dataset.ctx = cur.ctx;
-    b.setAttribute("aria-label", "복채 보내기");
-    b.setAttribute("title", "복채 보내기");
-    /* 꿈풀이 찻집에서는 결제로 넘어가는 버튼을 두지 않는다 */
-    b.hidden = (cur.ctx === "dream");
   }
 
   function syncSoundBtn() {
@@ -2485,14 +2298,12 @@
         App.current = "village";
         closeRoom();
         renderVillageHome();
-        syncDonateBtn("village");
         if (BGM) BGM.setMode("village");
         return;
       }
 
       setTab(tab);
       openRoom(tab);
-      syncDonateBtn(tab);
       if (BGM) BGM.setMode(bgmFor(tab));
       if (tab === "today") renderToday();
       if (tab === "saju") renderSaju();
@@ -2501,7 +2312,6 @@
       if (tab === "naming") renderNaming();
       if (tab === "dream") { DR.result = null; renderDream(); }
       if (tab === "meditation") renderMeditation();
-      if (tab === "apply" && window.DalbitApply) window.DalbitApply.render();
     },
     profileSheet,
     welcomeSheet,
@@ -2510,8 +2320,7 @@
     visitorSheet,
     openSheet,
     closeSheet,
-    toast,
-    bokchae: (ctx) => Bokchae.open(ctx)
+    toast
   };
   const HOSTS_TAB = new Set(["today", "saju", "tarot", "gungap", "naming", "dream", "meditation"]);
   window.DalbitApp = App;
@@ -2595,9 +2404,6 @@
   const settingsBtn = $("#btnSettings");
   if (settingsBtn) settingsBtn.onclick = settingsSheet;
 
-  const donateBtn = $("#btnDonate");
-  if (donateBtn) donateBtn.onclick = () => Bokchae.open(donateBtn.dataset.ctx || "village");
-
   const soundBtn = $("#btnSound");
   if (soundBtn) soundBtn.onclick = () => {
     const m = BGM.toggleMute();
@@ -2649,7 +2455,6 @@
 
   $$(".room .screen").forEach(s => s.classList.add("hidden"));
   closeRoom();
-  syncDonateBtn("village");
   syncSoundBtn();
   if (BGM) BGM.setMode("village");
   bindYard();
@@ -2658,9 +2463,10 @@
   Chan.init();
   mountVisitBadge();
 
-  /* ---------- 인스타 직행 링크 ----------
+  /* ---------- 예전 직행 링크 대응 ----------
      https://sinseon17.github.io/dalbit-village/#apply   (또는 ?tab=apply·?page=apply)
-     로 들어오면 3D 마을 대신 사주 신청·결제 화면을 바로 연다. */
+     같은 예전 주소로 들어와도 신청·결제 화면은 없어졌으므로,
+     주소를 지우고 3D 마을(전부 무료) 화면을 그대로 보여 준다. */
   function wantedTab() {
     const h = String(location.hash || "").replace(/^#\/?/, "").split("?")[0].toLowerCase();
     let q = "";
@@ -2668,12 +2474,12 @@
     const t = h || q;
     return (t === "apply" || t === "saju-apply" || t === "sajuapply") ? "apply" : "";
   }
+  let saidAllFree = false;
   function openFromUrl() {
     if (wantedTab() !== "apply") return;
-    if (App.current === "apply") return;
-    const go = () => { if (window.DalbitApply) App.go("apply"); };
-    /* 3D 마을이 먼저 그려진 뒤 방을 열어야 뒤로 가기·배경음이 꼬이지 않는다 */
-    setTimeout(go, 160);
+    try { history.replaceState(null, "", location.pathname); } catch (e) { location.hash = ""; }
+    if (App.current !== "village") App.go("village");
+    if (!saidAllFree) { saidAllFree = true; toast("달빛 운세 마을은 전부 무료예요 · 아래 메뉴에서 바로 보세요", 3400); }
   }
   window.addEventListener("hashchange", openFromUrl);
   openFromUrl();

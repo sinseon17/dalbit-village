@@ -1,117 +1,24 @@
 /* ============================================================
-   달빛 운세 · premium.js  (v1)
-   무료 맛보기 → 궁금한 지점 바로 앞에서 복채로 여는 정밀 리포트
-   - 사주  : 2027년 정미년 월별 정밀 운세 · 재물/인연 타이밍 (1,000원)
-   - 작명  : 부족한 오행을 채우는 맞춤 이름 3선 & 상세 획수 풀이 (1,000원)
-   - 궁합  : 2027년 두 사람의 결정적 시기 & 갈등 처방전 (1,000원)
+   달빛 운세 · premium.js  (v2 · 전부 무료)
+   결과 아래에 붙는 '정밀 리포트' — 2026-12-03 부로 잠금·결제 없이 모두 열람
+   - 사주  : 2027년 정미년 월별 정밀 운세 · 재물/인연 타이밍
+   - 작명  : 부족한 오행을 채우는 맞춤 이름 3선 & 상세 획수 풀이
+   - 궁합  : 2027년 두 사람의 결정적 시기 & 갈등 처방전
 
-   이 파일은 app.js 뒤에 붙는다. 무료 풀이는 건드리지 않고,
-   결과 화면 아래에 '잠금 카드'를 붙였다가 복채 후 이 기기에서 연다.
-   서버가 없으므로 송금을 자동 확인하지 않는다 — 그 사실을 화면에 적는다.
+   이 파일은 app.js 보다 먼저 붙는다. 계산은 모두 기기 안에서만 이루어진다.
    ============================================================ */
 (function (global) {
   "use strict";
   const E = global.DalbitEngine;
   const N = global.Naming;
-  const CFG = global.DALBIT_CONFIG || {};
-  const PMC = CFG.PREMIUM || {};
-  const LS = "dalbit_premium_v1";
 
   if (!E || !N) return;
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const nf = (n) => (n || 0).toLocaleString("ko-KR");
-  const $ = (sel, root) => (root || document).querySelector(sel);
 
   const ELEM_KR = E.ELEM_KR;
   const ELEM_WORD = { 木: "나무", 火: "불", 土: "흙", 金: "쇠", 水: "물" };
-
-  /* ---------- 상품 ---------- */
-  const PRODUCTS = {
-    saju: {
-      room: "사주팔자 전각", label: "이 사주", again: "같은 생년월일로 찾아와도",
-      title: "2027년 정미년 월별 정밀 운세",
-      sub: "재물 · 인연 타이밍 리포트",
-      price: 1000,
-      bullets: [
-        "2027년 12개월 재물·인연 지수 달력",
-        "월별 간지와 절기 기간, 그달의 재물·인연 한 줄",
-        "재물이 트이는 달 3곳 · 인연이 움직이는 달 3곳",
-        "부족한 기운을 채우는 실천 3가지"
-      ],
-      preview: [
-        "3월 · 계묘월 — 정인이 들어옵니다. 문서와 계약이 도움을 받는 달, 대출 조건을 세 번 읽으세요.",
-        "재물 78 · 인연 64 — 생활을 함께 꾸리는 이야기가 잘 통합니다.",
-        "7월 · 정미월 — 세운과 같은 기운이 겹칩니다. 큰 결정은 한 박자 쉬어 가세요."
-      ]
-    },
-    naming: {
-      room: "작명소 · 이름풀이", label: "이 성씨", again: "같은 성씨로 찾아와도",
-      title: "부족한 오행을 채우는 맞춤 추천 이름 3선",
-      sub: "상세 획수 풀이 · 발음·자원 오행까지",
-      price: 1000,
-      bullets: [
-        "사주에서 모자란 오행을 실제로 보태는 이름 3개",
-        "이름마다 원격·형격·이격·정격 81수리 풀이",
-        "발음 오행·자원 오행의 흐름과 보완한 기운",
-        "세 이름 비교표와 이름 부르는 팁"
-      ],
-      preview: [
-        "김가은(金佳恩) — 木生火生土의 흐름, 부족한 水 기운을 끝소리 'ㄴ'이 받쳐 줍니다.",
-        "원격 24수 · 형격 14수 · 이격 10수 · 정격 20수 — 네 격 모두 흉한 수가 없습니다.",
-        "부르기 좋은 리듬 — 성과 이름 사이에 상극이 없는 조합입니다."
-      ]
-    },
-    gungap: {
-      room: "궁합 정원", label: "이 두 사람", again: "같은 두 사람으로 찾아와도",
-      title: "2027년 두 사람의 결정적 시기",
-      sub: "갈등 처방전 · 함께하는 팁",
-      price: 1000,
-      bullets: [
-        "2027년 12개월, 두 사람의 흐름을 겹쳐 본 달력",
-        "결정적 시기 3개월과 부딪히기 쉬운 달 2곳",
-        "두 사람 사이를 풀어 주는 기운과 갈등 처방전",
-        "함께하면 좋은 색·음식·장소·날"
-      ],
-      preview: [
-        "5월 · 병오월 — 두 사람이 함께 빛나는 달입니다. 함께하는 계획을 세워 보세요.",
-        "9월 · 경술월 — 일지와 부딪히는 달, 큰 이야기는 다음 달로 미루세요.",
-        "둘 사이를 풀어 주는 기운은 火 — 산호색, 따뜻한 국물, 햇볕 드는 자리."
-      ]
-    }
-  };
-
-  /* ---------- 저장 (이 기기의 복채 열람 기록) ---------- */
-  function store() {
-    try { return JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { return {}; }
-  }
-  function saveStore(o) {
-    try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { }
-  }
-  function isOpen(type, sig) {
-    const st = store();
-    return !!(st[type + ":" + sig]);
-  }
-  function markOpen(type, sig, amount) {
-    const st = store();
-    st[type + ":" + sig] = { at: Date.now(), amount: amount || 0 };
-    saveStore(st);
-  }
-  function payURL(type) {
-    const per = (PMC.KAKAOPAY_URLS || {})[type];
-    if (per && String(per).trim()) return String(per).trim();
-    const d = (CFG.KAKAOPAY_DONATION_URLS || {})[type];
-    if (d && String(d).trim()) return String(d).trim();
-    return String(CFG.KAKAOPAY_DONATION_URL || "").trim();
-  }
-  function priceOf(type) {
-    const p = (PMC.PRICES || {})[type];
-    return p ? +p : PRODUCTS[type].price;
-  }
-  function codesOf(type) {
-    const c = (PMC.CODES || {})[type];
-    return Array.isArray(c) ? c.filter(Boolean) : [];
-  }
 
   /* ---------- 작은 도구 ---------- */
   function hash(s) {
@@ -380,7 +287,7 @@
       <div class="pm-report" data-pm-report="saju">
         <div class="pm-rhead">
           <div>
-            <div class="pm-kicker">복채로 열린 리포트</div>
+            <div class="pm-kicker">무료 정밀 리포트</div>
             <div class="pm-rtitle">${name}의 2027년 정미년</div>
             <div class="pm-rsub">丁未年 · 2027.2.4 ~ 2028.2.3 · 12개월</div>
           </div>
@@ -597,7 +504,7 @@
       <div class="pm-report" data-pm-report="naming">
         <div class="pm-rhead">
           <div>
-            <div class="pm-kicker">복채로 열린 리포트</div>
+            <div class="pm-kicker">무료 정밀 리포트</div>
             <div class="pm-rtitle">${esc(sur)}씨를 위한 이름 3선</div>
             <div class="pm-rsub">${rec.genderLabel} · ${lack.length ? "부족 오행 " + lackTxt : "오행 균형"} · ${list.length}선</div>
           </div>
@@ -713,7 +620,7 @@
         <div class="pm-report" data-pm-report="gungap">
           <div class="pm-rhead">
             <div>
-              <div class="pm-kicker">복채로 열린 리포트</div>
+              <div class="pm-kicker">무료 정밀 리포트</div>
               <div class="pm-rtitle">${esc(nmA)} · ${esc(nmB)}의 2027</div>
               <div class="pm-rsub">이름의 기운으로 본 12개월</div>
             </div>
@@ -788,7 +695,7 @@
       <div class="pm-report" data-pm-report="gungap">
         <div class="pm-rhead">
           <div>
-            <div class="pm-kicker">복채로 열린 리포트</div>
+            <div class="pm-kicker">무료 정밀 리포트</div>
             <div class="pm-rtitle">${esc(nmA)} · ${esc(nmB)}의 2027</div>
             <div class="pm-rsub">정미년 · 결정적 시기와 갈등 처방전</div>
           </div>
@@ -866,165 +773,27 @@
   }
 
   /* ============================================================
-     잠금 카드 · 결제 시트
-     ============================================================ */
-  function cardShell(type, inner) {
-    return `<div class="pm-slot" data-pm="${type}">${inner}</div>`;
-  }
-
-  function lockCard(type, onlineNote) {
-    const p = PRODUCTS[type];
-    const price = priceOf(type);
-    return `
-      <div class="pm-lock">
-        <div class="pm-head">
-          <span class="pm-lockicon" aria-hidden="true">🔒</span>
-          <div class="pm-headtxt">
-            <div class="pm-kicker">${esc(p.room)} · 복채 열람</div>
-            <div class="pm-title">${esc(p.title)}</div>
-            <div class="pm-sub">${esc(p.sub)}</div>
-          </div>
-        </div>
-        <div class="pm-preview" aria-hidden="true">
-          <span class="pm-pvtag">미리보기 · 예시</span>
-          <div class="pm-blur">${p.preview.map(t => `<p>${esc(t)}</p>`).join("")}
-            <p>${esc(p.bullets[0])}</p><p>${esc(p.bullets[2] || p.bullets[1])}</p></div>
-          <div class="pm-fade"></div>
-          <div class="pm-lockov"><span>🔒</span></div>
-        </div>
-        <ul class="pm-bullets">${p.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
-        ${onlineNote || ""}
-        <button class="btn pm-cta" data-pm-pay="${type}">복채(결제) 후 열람하기 · ${nf(price)}원</button>
-        <p class="pm-note">위의 무료 풀이는 그대로예요. 이 리포트만 복채로 열립니다.</p>
-      </div>`;
-  }
-
-  function openPay(type, sig, onUnlocked) {
-    const p = PRODUCTS[type];
-    const price = priceOf(type);
-    const url = payURL(type);
-    const codes = codesOf(type);
-    const codeMode = codes.length > 0;
-    const card = `
-      <div class="grabber"></div>
-      <div class="pm-pay">
-        <div class="pm-sheethead">
-          <span class="pm-lockicon open" aria-hidden="true">🧧</span>
-          <div>
-            <div class="pm-kicker">복채로 여는 리포트</div>
-            <div class="h-title">${esc(p.title)}</div>
-            <div class="pm-prices">${nf(price)}원</div>
-          </div>
-        </div>
-        <ul class="pm-bullets">${p.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
-        <div class="pm-stepbox">
-          <div class="pm-step">
-            <b>1</b>
-            <div>
-              <div class="pm-stept">카카오페이로 ${nf(price)}원 복채 보내기</div>
-              <p class="tiny">보내실 때 금액을 ${nf(price)}원으로 맞춰 주세요.</p>
-              <button class="btn sm" id="pmGo" ${url ? "" : "disabled"}>카카오페이 열기</button>
-              ${url ? "" : `<p class="tiny">송금 링크를 준비 중이에요. ${esc(CFG.SUPPORT_EMAIL || "")} 으로 알려 주시면 바로 열어 드릴게요.</p>`}
-            </div>
-          </div>
-          <div class="pm-step">
-            <b>2</b>
-            <div>
-              <div class="pm-stept">${codeMode ? "열람 코드 입력" : "보낸 뒤 이 기기에서 열기"}</div>
-              ${codeMode
-          ? `<div class="pm-code"><input class="input" id="pmCode" inputmode="text" placeholder="열람 코드" maxlength="12"><button class="btn sm" id="pmCodeGo">열기</button></div>
-                     <p class="tiny">복채를 확인한 뒤 보내 드린 코드를 넣어 주세요.</p>`
-          : `<button class="btn soft sm" id="pmDone">복채 보냈어요 · 리포트 열기</button>`}
-            </div>
-          </div>
-        </div>
-        <p class="pm-note">이 마을은 서버 없이 기기 안에서만 계산합니다. 그래서 송금을 자동으로 확인하지 못하고, <b>보내 주신 마음을 믿고 바로 열어 드립니다.</b> ${esc(p.again || "")} 이 기기에서는 다시 보내지 않아도 계속 열람됩니다.</p>
-        <p class="pm-note">송금이 어려우면 <a href="mailto:${esc(CFG.SUPPORT_EMAIL || "")}">${esc(CFG.SUPPORT_EMAIL || "")}</a> 으로 알려 주세요.</p>
-        <button class="btn ghost sm" id="pmCancel" style="margin-top:10px">닫기</button>
-      </div>`;
-
-    const App = global.DalbitApp || {};
-    if (App.openSheet) App.openSheet(card);
-    else {
-      $("#sheetBody").innerHTML = card;
-      $("#overlay").classList.add("on");
-    }
-    const close = () => {
-      if (App.closeSheet) App.closeSheet(); else $("#overlay").classList.remove("on");
-      /* 닫힌 시트의 내용을 비운다 — 화면 읽기·소리 읽기가 지난 결제 시트를 읽지 않도록 */
-      const sb = $("#sheetBody");
-      if (sb && !$("#overlay").classList.contains("on")) sb.innerHTML = "";
-    };
-    const toast = (m) => { if (App.toast) App.toast(m, 3200); };
-
-    const go = $("#pmGo");
-    if (go) go.onclick = () => {
-      if (!url) return;
-      try {
-        const w = window.open(url, "_blank", "noopener");
-        if (!w) window.location.href = url;
-      } catch (e) { window.location.href = url; }
-      toast("카카오페이 창을 열었어요 · 복채 고맙습니다 🙏");
-    };
-    const done = $("#pmDone");
-    if (done) done.onclick = () => {
-      markOpen(type, sig, price);
-      close();
-      toast("복채 고맙습니다 · 리포트를 열었어요 🙏");
-      if (onUnlocked) setTimeout(onUnlocked, 60);
-    };
-    const cg = $("#pmCodeGo");
-    if (cg) cg.onclick = () => {
-      const v = String(($("#pmCode") || {}).value || "").trim().toUpperCase();
-      if (!v) { toast("열람 코드를 넣어 주세요"); return; }
-      if (codes.map(c => String(c).toUpperCase()).indexOf(v) < 0) { toast("코드가 맞지 않아요 · 다시 확인해 주세요"); return; }
-      markOpen(type, sig, price);
-      close();
-      toast("리포트를 열었어요 🙏");
-      if (onUnlocked) setTimeout(onUnlocked, 60);
-    };
-    $("#pmCancel").onclick = close;
-  }
-
-  /* ============================================================
      바깥에서 쓰는 API
      ============================================================ */
   function slotOf(root, type) {
     return root ? root.querySelector('.pm-slot[data-pm="' + type + '"]') : null;
   }
 
+  /* 2026-12-03: 잠금·복채 없이 리포트를 그대로 펼친다 (전부 무료) */
   function renderSaju(s) {
     if (!s || s.error) return "";
-    const sig = sajuSig(s);
-    if (isOpen("saju", sig)) return cardShell("saju", sajuReport(s));
-    return cardShell("saju", lockCard("saju"));
+    return cardShell("saju", sajuReport(s));
   }
   function renderNaming(ctx) {
     if (!ctx || !ctx.sur || !ctx.surnameHanja) return "";
-    const sig = namingSig(ctx);
-    if (isOpen("naming", sig)) return cardShell("naming", namingReport(ctx));
-    return cardShell("naming", lockCard("naming", namingConds(ctx)));
+    return cardShell("naming", namingReport(ctx));
   }
   function renderGungap(g) {
     if (!g || g.error) return "";
-    const sig = gungapSig(g);
-    if (isOpen("gungap", sig)) return cardShell("gungap", gungapReport(g));
-    return cardShell("gungap", lockCard("gungap"));
+    return cardShell("gungap", gungapReport(g));
   }
 
-  /* 작명 카드에서 성별을 바꿀 수 있게 (이름 후보가 성별에 따라 완전히 다르다) */
-  function namingConds(ctx) {
-    const female = ctx.gender !== "male";
-    return `
-      <div class="pm-conds">
-        <span class="pm-ck">성별</span>
-        <button type="button" class="pm-cbtn ${female ? "on" : ""}" data-pm-gender="female">여성</button>
-        <button type="button" class="pm-cbtn ${female ? "" : "on"}" data-pm-gender="male">남성</button>
-        <span class="pm-cnote">${ctx.birth ? "생년월일 반영" : "생년월일 없이"}</span>
-      </div>`;
-  }
-
-  /* 화면에 붙은 잠금 카드의 버튼을 연결한다 */
+  /* 화면에 붙은 정밀 리포트의 접기 버튼을 연결한다 */
   function bind(root, type, data) {
     const slot = slotOf(root, type);
     if (!slot) return;
@@ -1038,16 +807,6 @@
         bind(root, type, data);
       }
     };
-    slot.querySelectorAll("[data-pm-pay]").forEach(btn => {
-      btn.onclick = () => {
-        const sig = type === "saju" ? sajuSig(data) : type === "naming" ? namingSig(data) : gungapSig(data);
-        openPay(type, sig, () => {
-          rerender();
-          const el = slotOf(root, type) || slot;
-          if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" });
-        });
-      };
-    });
     slot.querySelectorAll("[data-pm-fold]").forEach(btn => {
       btn.onclick = () => {
         const rep = slot.querySelector(".pm-report");
@@ -1065,7 +824,6 @@
   }
 
   global.DalbitPremium = {
-    PRODUCTS, priceOf, isOpen, markOpen, count: () => Object.keys(store()).length,
     saju: renderSaju, naming: renderNaming, gungap: renderGungap,
     bind, yearMonths, monthProfile,
     _sajuReport: sajuReport, _namingReport: namingReport, _gungapReport: gungapReport,

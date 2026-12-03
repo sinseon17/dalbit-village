@@ -130,6 +130,7 @@
   var KEY = "eVFLoEGXdlwz";
   var LIVE_MS = 60000;          // 최근 60초 안의 신호 = 지금 접속 중
   var REFRESH_MS = 10000;
+  var TREND_MS = 300000;        // 14일 그래프는 5분마다
 
   // ---- 열쇠 확인 (한 번 넣으면 이 브라우저는 기억) ----
   function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
@@ -177,17 +178,13 @@
     elChart.innerHTML = html;
   }
 
-  function load() {
+  function loadLive() {
     var today = kstDay();
-    var days = daysBack(14);
-    var presP = jget("/presence.json");
-    var todayP = jget("/stats/daily/" + today + ".json?shallow=true");
-    var totalP = jget("/stats/all.json?shallow=true");
-    var trendP = Promise.all(days.map(function (d) {
-      return jget("/stats/daily/" + d + ".json?shallow=true").then(function (o) { return keys(o).length; });
-    }));
-
-    Promise.all([presP, todayP, totalP, trendP]).then(function (r) {
+    Promise.all([
+      jget("/presence.json"),
+      jget("/stats/daily/" + today + ".json?shallow=true"),
+      jget("/stats/all.json?shallow=true")
+    ]).then(function (r) {
       var now = Date.now();
       var live = 0;
       var pres = r[0];
@@ -200,16 +197,26 @@
       elLive.innerHTML = num(live) + "<small>명</small>";
       elToday.innerHTML = num(keys(r[1]).length) + "<small>명</small>";
       elTotal.innerHTML = num(keys(r[2]).length) + "<small>명</small>";
-      drawChart(days, r[3]);
       var d = new Date();
       elStamp.textContent = "마지막 갱신 " + String(d.getHours()).padStart(2, "0") + ":" +
         String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
     });
   }
 
+  function loadTrend() {
+    var days = daysBack(14);
+    Promise.all(days.map(function (d) {
+      return jget("/stats/daily/" + d + ".json?shallow=true").then(function (o) { return keys(o).length; });
+    })).then(function (counts) { drawChart(days, counts); });
+  }
+
+  function load() { loadLive(); loadTrend(); }
+
   document.getElementById("refresh").addEventListener("click", load);
-  var t = setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+  // 실시간 숫자는 10초마다, 14일 그래프는 5분마다(서버 사용량을 아끼려고 따로)
+  setInterval(function () { if (!document.hidden) loadLive(); }, REFRESH_MS);
+  setInterval(function () { if (!document.hidden) loadTrend(); }, TREND_MS);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) loadLive(); });
   load();
 })();
 </script>

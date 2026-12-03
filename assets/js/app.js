@@ -240,18 +240,10 @@
   const INVITE_TITLE = "🌙 달빛 운세 마을";
   const INVITE_TEXT = "무료 사주·2027 운세·타로·작명까지 다 무료예요! 같이 봐요 🌙";
 
-  /* 모바일(안드로이드·아이폰·인앱 브라우저)인지 — PC의 공유 API는
-     공유 시트가 없으면 그냥 멈춰 있어 PC에서는 링크 복사로 보낸다 */
-  function isMobileShareEnv() {
-    const ua = navigator.userAgent || "";
-    if (/Android|iPhone|iPad|iPod|Mobile|KAKAOTALK|NAVER\(inapp|Instagram/i.test(ua)) return true;
-    return /Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1;   // 아이패드
-  }
-
   /* 모바일은 공유창, PC·미지원 브라우저는 링크 복사 */
   function inviteShare() {
     const data = { title: INVITE_TITLE, text: INVITE_TEXT, url: INVITE_URL };
-    if (navigator.share && isMobileShareEnv()) {
+    if (navigator.share) {
       try {
         navigator.share(data).catch((err) => {
           if (err && err.name === "AbortError") return;   // 사용자가 공유창을 그냥 닫음

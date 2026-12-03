@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="assets/css/three-color.css">
 <link rel="stylesheet" href="assets/css/lucky-tree.css">
 <link rel="stylesheet" href="assets/css/premium.css?v=20261203c">
+<link rel="stylesheet" href="assets/css/share-print.css?v=20261203d">
 </head>
 <body>
 <div id="device">
@@ -67,6 +68,12 @@
 
   <!-- ============ 하단 HUD ============ -->
   <div class="hud-bottom" id="hudBottom">
+    <div class="invite-strip">
+      <button class="invite-btn" id="btnInvite" type="button" data-invite="1" aria-label="친구 초대하기">
+        <span class="ic">💌</span>
+        <span class="tx"><b>친구 초대하기</b><em>sinseon17.github.io/dalbit-village</em></span>
+      </button>
+    </div>
     <div class="yard-row">
       <button class="yard-btn" type="button" data-play="bag"><span>🎁</span><b>복주머니</b></button>
       <button class="yard-btn" type="button" data-play="coin"><span>🪙</span><b>엽전 점</b></button>
@@ -112,6 +119,9 @@
   </div>
 </div>
 
+<!-- 결과를 PDF로 저장할 때만 쓰는 인쇄용 문서 (화면에서는 숨김) -->
+<div id="printDoc" class="print-doc" aria-hidden="true"></div>
+
 <script src="assets/data/lunar-table.js"></script>
 <script src="assets/data/tarot.js"></script>
 <script src="assets/data/hanja.js"></script>
@@ -128,7 +138,7 @@
 <script src="assets/js/world2d.js"></script>
 <!-- 정밀 리포트(사주 2027 월운·작명 3선·궁합 시기) : 모두 무료로 바로 보여 줌 -->
 <script src="assets/js/premium.js?v=20261203c"></script>
-<script src="assets/js/app.js?v=20261203c"></script>
+<script src="assets/js/app.js?v=20261203d"></script>
 <script src="assets/js/saju-qa.js"></script>
 <!-- 마당 놀이 게임화(복주머니 복 카드 · 소원풍등 글씨 · 연못 동전 힘 조절) : app.js 뒤에 붙는다 -->
 <script src="assets/js/yard-games.js"></script>

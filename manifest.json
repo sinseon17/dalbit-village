@@ -1,7 +1,7 @@
 {
   "name": "달빛 운세 마을 — 사주·타로·궁합·작명·꿈풀이",
   "short_name": "달빛 운세",
-  "description": "3D 마을을 걸어 다니는 운세 앱. 오늘의 운세·사주·타로·궁합·작명·꿈풀이·명상은 무료, 결과 아래에는 복채로 여는 정밀 리포트.",
+  "description": "3D 마을을 걸어 다니는 운세 앱. 오늘의 운세·사주·타로·궁합·작명·꿈풀이·명상과 2027 정밀 리포트까지 모두 무료.",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,7 +10,17 @@
   "background_color": "#fffaf0",
   "theme_color": "#fffaf0",
   "icons": [
-    { "src": "assets/img/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/img/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/img/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

@@ -29,7 +29,7 @@ import android.widget.Toast;
  *
  * - 마을 화면은 항상 최신 웹 버전을 불러온다(사이트를 고치면 앱도 그대로 최신).
  * - 인터넷이 없거나 페이지를 못 열면 안내 화면과 '다시 열기' 버튼을 보여 준다.
- * - 카카오페이 복채 링크처럼 마을 바깥 주소는 기본 브라우저/해당 앱으로 넘긴다.
+ * - 카카오톡·전화·메일처럼 마을 바깥 주소는 기본 브라우저/해당 앱으로 넘긴다.
  */
 public class MainActivity extends Activity {
 
@@ -210,7 +210,7 @@ public class MainActivity extends Activity {
         return path == null || path.startsWith(SITE_PATH);
     }
 
-    /** 마을 바깥 링크(카카오페이·카카오톡·전화·메일 등)는 안드로이드 기본 앱으로 넘긴다. */
+    /** 마을 바깥 링크(카카오톡·전화·메일 등)는 안드로이드 기본 앱으로 넘긴다. */
     private void openOutside(Uri uri) {
         if (uri == null) return;
         String scheme = uri.getScheme();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#bfe6ff">
-<meta name="description" content="달빛 운세 마을 — 3D 마을을 걸어 다니며 오늘의 운세·타로·궁합·작명·꿈풀이·명상까지 무료로. 결과 아래에는 복채로 여는 정밀 리포트(사주 2027 월운·맞춤 이름 3선·궁합 시기)가 있습니다.">
+<meta name="description" content="달빛 운세 마을 — 3D 마을을 걸어 다니며 오늘의 운세·사주·타로·궁합·작명·꿈풀이·명상과 2027 정밀 리포트까지 모두 무료로.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="달빛 운세">
@@ -12,14 +12,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/img/app-icon.png">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/app.css?v=20261203">
 <link rel="stylesheet" href="assets/css/world.css">
 <link rel="stylesheet" href="assets/css/saju-qa.css">
 <link rel="stylesheet" href="assets/css/yard-games.css">
 <link rel="stylesheet" href="assets/css/three-color.css">
 <link rel="stylesheet" href="assets/css/lucky-tree.css">
-<link rel="stylesheet" href="assets/css/premium.css">
-<link rel="stylesheet" href="assets/css/saju-apply.css?v=20261130e">
+<link rel="stylesheet" href="assets/css/premium.css?v=20261203">
 </head>
 <body>
 <div id="device">
@@ -57,32 +56,6 @@
       <button class="hud-back" id="hudBack" type="button" hidden>🏠 마을</button>
     </div>
     <div class="hud-right">
-      <button class="donate-btn" id="btnDonate" type="button" aria-label="복채 보내기" title="복채 보내기"><svg class="donate-bag" viewBox="0 0 44 50" aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id="dbBagBody" cx=".35" cy=".22" r=".92">
-            <stop offset="0" stop-color="#ffa8b2"/><stop offset=".36" stop-color="#ef5063"/>
-            <stop offset=".76" stop-color="#c62a45"/><stop offset="1" stop-color="#8f1128"/>
-          </radialGradient>
-          <linearGradient id="dbBagGold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#fff8d8"/><stop offset=".45" stop-color="#f8cd5f"/>
-            <stop offset="1" stop-color="#cf8f1c"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="22" cy="47.6" rx="12.5" ry="2.1" fill="#5a1020" opacity=".18"/>
-        <g stroke="url(#dbBagGold)" stroke-width="1.7" stroke-linecap="round">
-          <path d="M19.6 40.8v4.8"/><path d="M22 41.4v4.8"/><path d="M24.4 40.8v4.8"/>
-        </g>
-        <path d="M17.8 37.8h8.4l-.9 3.2h-6.6z" fill="url(#dbBagGold)"/>
-        <path d="M22 15.2c5.6 0 9.6 4.4 10.2 10.6.7 7.6-3.2 14.2-10.2 14.2s-10.9-6.6-10.2-14.2C12.4 19.6 16.4 15.2 22 15.2z" fill="url(#dbBagBody)"/>
-        <path d="M17.4 16.6c1.7 2.6 7.5 2.6 9.2 0l-.8-3.4c-1.9 1.9-5.7 1.9-7.6 0z" fill="url(#dbBagBody)"/>
-        <path d="M17.4 16.6c1.7 2.6 7.5 2.6 9.2 0" fill="none" stroke="#8f1128" stroke-width="1" opacity=".45"/>
-        <path d="M16.2 12.2c1.8 3 9.8 3 11.6 0l-.8-2.8c-2.7 2.6-7.3 2.6-10 0z" fill="url(#dbBagGold)"/>
-        <path d="M18.6 10c0-3.2 1.4-5 3.4-5s3.4 1.8 3.4 5" fill="none" stroke="url(#dbBagGold)" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="22" cy="5.1" r="1.9" fill="url(#dbBagGold)"/>
-        <ellipse cx="16.6" cy="24" rx="2.6" ry="4.4" fill="#fff" opacity=".22" transform="rotate(-18 16.6 24)"/>
-        <circle cx="22" cy="28.6" r="3.9" fill="none" stroke="url(#dbBagGold)" stroke-width="1.3" opacity=".92"/>
-        <circle cx="22" cy="28.6" r="1.2" fill="url(#dbBagGold)"/>
-      </svg></button>
       <button class="icon-btn" id="btnSound" aria-label="배경음 끄기">🔊</button>
       <button class="icon-btn" id="btnSettings" aria-label="설정">☰</button>
     </div>
@@ -108,7 +81,6 @@
       <button type="button" data-tab="naming"><span class="ic">✏️</span><b>작명</b></button>
       <button type="button" data-tab="gungap"><span class="ic">💗</span><b>궁합</b></button>
       <button type="button" data-tab="meditation"><span class="ic">🔔</span><b>명상</b></button>
-      <button type="button" data-tab="apply" aria-label="사주 리포트 신청 · 편당 1,000원"><span class="ic">📝</span><b>신청</b></button>
     </nav>
   </div>
 
@@ -125,7 +97,6 @@
       <div class="screen hidden" id="screen-naming"></div>
       <div class="screen hidden" id="screen-dream"></div>
       <div class="screen hidden" id="screen-meditation"></div>
-      <div class="screen hidden" id="screen-apply"></div>
     </div>
   </section>
 
@@ -155,12 +126,10 @@
 <script src="assets/js/village.js"></script>
 <script src="assets/js/path_graph.js"></script>
 <script src="assets/js/world2d.js"></script>
-<!-- 🧧 복채로 여는 정밀 리포트(사주 2027 월운·작명 3선·궁합 시기) : app.js 보다 먼저(결과 화면이 불러 씀) -->
-<script src="assets/js/premium.js"></script>
-<script src="assets/js/app.js?v=20261130e"></script>
+<!-- 정밀 리포트(사주 2027 월운·작명 3선·궁합 시기) : 모두 무료로 바로 보여 줌 -->
+<script src="assets/js/premium.js?v=20261203"></script>
+<script src="assets/js/app.js?v=20261203"></script>
 <script src="assets/js/saju-qa.js"></script>
-<!-- 📝 사주 리포트 신청(편당 1,000원) : 신청 폼 → 지메일 접수(FormSubmit) → 접수 완료 · 카카오페이 결제 -->
-<script src="assets/js/saju-apply.js?v=20261130e"></script>
 <!-- 마당 놀이 게임화(복주머니 복 카드 · 소원풍등 글씨 · 연못 동전 힘 조절) : app.js 뒤에 붙는다 -->
 <script src="assets/js/yard-games.js"></script>
 <!-- 🌳 행운의 나무 : 물 주기(물방울 5칸)로 5단계 성장 → 황금 동전 수확 (독립 모듈) -->

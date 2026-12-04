@@ -13,7 +13,7 @@
   var TOTAL_EVERY = 300000;     // 누적 방문자 확인 주기(5분)
   var TOTAL_KEY = "dbv_total_seen"; // { v: 누적 인원, t: 확인 시각 } — 다시 열 때 바로 보여 준다
 
-  var box = null, elLive = null, elTotal = null;
+  var box = null, elLive = null, elTotal = null, elTotalBlock = null;
   var live = null, total = null;
   var fails = 0, timerLive = null, timerTotal = null, started = false;
 
@@ -69,11 +69,13 @@
     reveal(); relabel();
   }
   function putTotal(n) {
-    if (n === total) { reveal(); relabel(); return; }
+    var changed = (n !== total);
     total = n;
-    if (elTotal) elTotal.textContent = fmt(n);
-    bump(elTotal);
-    reveal(); relabel();
+    if (elTotal) elTotal.textContent = fmt(n);       // 기억해 둔 값이든 새 값이든 그대로 그린다
+    if (elTotalBlock) elTotalBlock.hidden = false;   // 누적 숫자를 알게 되면 그때 붙인다
+    if (changed) bump(elTotal);
+    relabel();
+    if (live !== null) reveal();   // 실시간 숫자가 와야 배지를 띄운다(빈 '–' 를 보여 주지 않는다)
   }
 
   /* ---- Firebase 읽기 ---- */
@@ -115,13 +117,14 @@
     box = byId("liveStats");
     elLive = byId("lsLive");
     elTotal = byId("lsTotal");
+    elTotalBlock = byId("lsTotalBlock");
     if (!box || !elLive || !elTotal) return;
 
     readCache();
     if (total !== null) putTotal(total);        // 기억해 둔 누적 숫자를 먼저 보여 준다
 
     setTimeout(loadLive, 1200);                 // track.js 가 첫 신호를 남길 시간을 조금 준다
-    setTimeout(loadTotal, 2600);
+    setTimeout(loadTotal, 900);
     timerLive = setInterval(loadLive, LIVE_EVERY);
     timerTotal = setInterval(loadTotal, TOTAL_EVERY);
 

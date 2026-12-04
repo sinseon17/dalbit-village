@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/img/app-icon.png">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/css/app.css?v=20261203c">
-<link rel="stylesheet" href="assets/css/world.css?v=20261204b">
+<link rel="stylesheet" href="assets/css/world.css?v=20261204c">
 <link rel="stylesheet" href="assets/css/saju-qa.css">
 <link rel="stylesheet" href="assets/css/yard-games.css">
 <link rel="stylesheet" href="assets/css/three-color.css">
@@ -67,8 +67,10 @@ gtag('config', 'G-3TC5H56D8D');
         <div class="live-stats" id="liveStats" hidden aria-label="실시간 접속자와 누적 방문자">
           <span class="ls-dot" aria-hidden="true"></span>
           <span class="ls-k">실시간</span><b id="lsLive">–</b><span class="ls-u">명</span>
-          <span class="ls-sep" aria-hidden="true"></span>
-          <span class="ls-k">누적</span><b class="ls-total" id="lsTotal">–</b><span class="ls-u">명</span>
+          <span class="ls-tot" id="lsTotalBlock" hidden>
+            <span class="ls-sep" aria-hidden="true"></span>
+            <span class="ls-k">누적</span><b class="ls-total" id="lsTotal">–</b><span class="ls-u">명</span>
+          </span>
         </div>
       </div>
       <button class="hud-back" id="hudBack" type="button" hidden>🏠 마을</button>

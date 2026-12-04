@@ -608,6 +608,8 @@ body { background: #cfe9ff; }
 }
 .live-stats b.ls-total { color: #b5772a; }
 .live-stats .ls-sep { width: 1px; height: 10px; background: rgba(120, 95, 60, .26); margin: 0 3px; }
+.live-stats .ls-tot { display: inline-flex; align-items: center; gap: 3px; }
+.live-stats .ls-tot[hidden] { display: none; }
 .live-stats b.bump { animation: lsBump .5s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes lsBump {
   0% { transform: scale(1); }
@@ -670,7 +672,7 @@ body { background: #cfe9ff; }
 
 /* ---------- 인사말 ---------- */
 .world-greet {
-  position: absolute; left: 50%; top: max(74px, calc(env(safe-area-inset-top) + 64px));
+  position: absolute; left: 50%; top: max(142px, calc(env(safe-area-inset-top) + 132px));
   transform: translateX(-50%);
   z-index: 12; pointer-events: none;
   text-align: center; width: 88%;

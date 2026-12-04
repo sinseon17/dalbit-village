@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/img/app-icon.png">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/css/app.css?v=20261203c">
-<link rel="stylesheet" href="assets/css/world.css">
+<link rel="stylesheet" href="assets/css/world.css?v=20261204b">
 <link rel="stylesheet" href="assets/css/saju-qa.css">
 <link rel="stylesheet" href="assets/css/yard-games.css">
 <link rel="stylesheet" href="assets/css/three-color.css">
@@ -61,6 +61,15 @@ gtag('config', 'G-3TC5H56D8D');
         <button class="hud-count" id="hudCount" type="button" aria-label="지금 마을에 있는 사람 보기">
           <span class="live"></span>지금 마을에 <b id="hudCountNum">12</b>명
         </button>
+      </div>
+      <!-- 실시간 접속자 · 누적 방문자 (live-visitors.js 가 Firebase 숫자로 채운다) -->
+      <div class="hud-badges" id="hudBadges">
+        <div class="live-stats" id="liveStats" hidden aria-label="실시간 접속자와 누적 방문자">
+          <span class="ls-dot" aria-hidden="true"></span>
+          <span class="ls-k">실시간</span><b id="lsLive">–</b><span class="ls-u">명</span>
+          <span class="ls-sep" aria-hidden="true"></span>
+          <span class="ls-k">누적</span><b class="ls-total" id="lsTotal">–</b><span class="ls-u">명</span>
+        </div>
       </div>
       <button class="hud-back" id="hudBack" type="button" hidden>🏠 마을</button>
     </div>
@@ -146,7 +155,7 @@ gtag('config', 'G-3TC5H56D8D');
 <script src="assets/js/world2d.js"></script>
 <!-- 정밀 리포트(사주 2027 월운·작명 3선·궁합 시기) : 모두 무료로 바로 보여 줌 -->
 <script src="assets/js/premium.js?v=20261203c"></script>
-<script src="assets/js/app.js?v=20261203f"></script>
+<script src="assets/js/app.js?v=20261204b"></script>
 <script src="assets/js/saju-qa.js"></script>
 <!-- 마당 놀이 게임화(복주머니 복 카드 · 소원풍등 글씨 · 연못 동전 힘 조절) : app.js 뒤에 붙는다 -->
 <script src="assets/js/yard-games.js"></script>
@@ -154,5 +163,7 @@ gtag('config', 'G-3TC5H56D8D');
 <script src="assets/js/lucky-tree.js"></script>
 <!-- 방문 통계(실시간 접속자·오늘·누적) : 화면에는 아무것도 보이지 않는다 -->
 <script src="assets/js/track.js?v=20261204a"></script>
+<!-- 상단 실시간 접속자 · 누적 방문자 배지 (track.js 뒤에 붙는다) -->
+<script src="assets/js/live-visitors.js?v=20261204b"></script>
 </body>
 </html>

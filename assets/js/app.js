@@ -96,7 +96,7 @@
     b.setAttribute("aria-label", "연속 방문 " + Visit.streak + "일째 · 오늘의 운세 열기");
     b.innerHTML = '<span class="vb-fire">🔥</span><b>' + Visit.streak + '일째</b><span class="vb-tail">방문</span>';
     b.onclick = () => { if (window.DalbitApp) window.DalbitApp.walkGo("today"); };
-    left.appendChild(b);
+    (($("#hudBadges")) || left).appendChild(b);
   }
 
   function toast(msg, ms) {
@@ -450,7 +450,7 @@
     resetDeviceScroll();
     const back = $("#hudBack"); if (back) back.hidden = false;
     const card = $("#hudCard"); if (card) card.hidden = true;
-    const vb = $("#visitBadge"); if (vb) vb.hidden = true;   // 마을 전용 HUD 는 방 안에서 숨긴다
+    const vb = $("#hudBadges"); if (vb) vb.hidden = true;   // 마을 전용 HUD 는 방 안에서 숨긴다
     const bottom = $("#hudBottom"); if (bottom) bottom.classList.add("hide");
     const mapBtn = $("#btnMap"); if (mapBtn) mapBtn.hidden = true;
     if (window.DalbitVillage) window.DalbitVillage.close();
@@ -461,7 +461,7 @@
     resetDeviceScroll();
     const back = $("#hudBack"); if (back) back.hidden = true;
     const card = $("#hudCard"); if (card) card.hidden = false;
-    const vb = $("#visitBadge"); if (vb) vb.hidden = false;
+    const vb = $("#hudBadges"); if (vb) vb.hidden = false;
     const bottom = $("#hudBottom"); if (bottom) bottom.classList.remove("hide");
     const mapBtn = $("#btnMap"); if (mapBtn) mapBtn.hidden = false;
   }
